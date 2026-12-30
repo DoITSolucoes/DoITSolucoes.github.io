@@ -1,5 +1,5 @@
 /* ==========================================================================
-   BoraFecha — Lógica Single Page (100% Client-Side + localStorage)
+   BoraFecha — Lógica Single Page (100% Client-Side + localStorage + QR Offline)
    ========================================================================== */
 
 const STORAGE_KEYS = {
@@ -80,7 +80,10 @@ function loadState() {
       state.orcamento = {
         ...state.orcamento,
         ...orc,
-        itens: Array.isArray(orc.itens) && orc.itens.length ? orc.itens : [{ desc: "", qtd: 1, valor: 0 }]
+        itens:
+          Array.isArray(orc.itens) && orc.itens.length
+            ? orc.itens
+            : [{ desc: "", qtd: 1, valor: 0 }]
       };
     }
   } catch (_) {}
@@ -185,7 +188,10 @@ function initSettingsModal() {
    Aba 1: Orçamento e Recibo
    -------------------------------------------------------------------------- */
 function calcOrcamentoTotal() {
-  return state.orcamento.itens.reduce((acc, it) => acc + (Number(it.qtd) || 0) * (Number(it.valor) || 0), 0);
+  return state.orcamento.itens.reduce(
+    (acc, it) => acc + (Number(it.qtd) || 0) * (Number(it.valor) || 0),
+    0
+  );
 }
 
 function renderOrcamento() {
@@ -313,11 +319,26 @@ function buildPrintArea() {
 }
 
 function initOrcamento() {
-  $("#orc-tipo").addEventListener("change", (e) => { state.orcamento.tipo = e.target.value; saveOrcamento(); });
-  $("#orc-cliente").addEventListener("input", (e) => { state.orcamento.cliente = e.target.value; saveOrcamento(); });
-  $("#orc-telefone").addEventListener("input", (e) => { state.orcamento.telefone = e.target.value; saveOrcamento(); });
-  $("#orc-prazo").addEventListener("input", (e) => { state.orcamento.prazo = e.target.value; saveOrcamento(); });
-  $("#orc-obs").addEventListener("input", (e) => { state.orcamento.obs = e.target.value; saveOrcamento(); });
+  $("#orc-tipo").addEventListener("change", (e) => {
+    state.orcamento.tipo = e.target.value;
+    saveOrcamento();
+  });
+  $("#orc-cliente").addEventListener("input", (e) => {
+    state.orcamento.cliente = e.target.value;
+    saveOrcamento();
+  });
+  $("#orc-telefone").addEventListener("input", (e) => {
+    state.orcamento.telefone = e.target.value;
+    saveOrcamento();
+  });
+  $("#orc-prazo").addEventListener("input", (e) => {
+    state.orcamento.prazo = e.target.value;
+    saveOrcamento();
+  });
+  $("#orc-obs").addEventListener("input", (e) => {
+    state.orcamento.obs = e.target.value;
+    saveOrcamento();
+  });
 
   $("#btn-add-item").addEventListener("click", () => {
     state.orcamento.itens.push({ desc: "", qtd: 1, valor: 0 });
@@ -328,7 +349,9 @@ function initOrcamento() {
   $("#btn-orc-whatsapp").addEventListener("click", () => {
     const text = encodeURIComponent(buildOrcamentoTexto());
     const phone = onlyDigits(state.orcamento.telefone);
-    const url = phone ? `https://wa.me/55${phone}?text=${text}` : `https://wa.me/?text=${text}`;
+    const url = phone
+      ? `https://wa.me/55${phone}?text=${text}`
+      : `https://wa.me/?text=${text}`;
     window.open(url, "_blank", "noopener,noreferrer");
   });
 
@@ -378,8 +401,14 @@ function calcPreco() {
 }
 
 function initPreco() {
-  ["#preco-material", "#preco-horas", "#preco-valor-hora", "#preco-despesas", "#preco-taxa", "#preco-margem"]
-    .forEach((id) => $(id).addEventListener("input", calcPreco));
+  [
+    "#preco-material",
+    "#preco-horas",
+    "#preco-valor-hora",
+    "#preco-despesas",
+    "#preco-taxa",
+    "#preco-margem"
+  ].forEach((id) => $(id).addEventListener("input", calcPreco));
   calcPreco();
 }
 
@@ -477,12 +506,21 @@ function initCaixa() {
     renderCaixa();
     $("#cx-desc").value = "";
     $("#cx-valor").value = "";
-    showToast(state.caixaTipoSubmit === "entrada" ? "Entrada registrada!" : "Saída registrada!");
+    showToast(
+      state.caixaTipoSubmit === "entrada" ? "Entrada registrada!" : "Saída registrada!"
+    );
   });
 
   $("#btn-export-csv").addEventListener("click", () => {
     const rows = [["Data", "Tipo", "Descricao", "Valor"]];
-    state.caixa.forEach((tx) => rows.push([tx.data, tx.tipo, `"${String(tx.desc).replace(/"/g, '""')}"`, String(tx.valor).replace(".", ",")]));
+    state.caixa.forEach((tx) =>
+      rows.push([
+        tx.data,
+        tx.tipo,
+        `"${String(tx.desc).replace(/"/g, '""')}"`,
+        String(tx.valor).replace(".", ",")
+      ])
+    );
     const csv = rows.map((r) => r.join(";")).join("\n");
     const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
@@ -497,7 +535,7 @@ function initCaixa() {
 }
 
 /* --------------------------------------------------------------------------
-   Aba 4: Gerador Pix Copia e Cola (EMV + CRC16) & QR Visual
+   Aba 4: Gerador Pix Copia e Cola (EMV + CRC16)
    -------------------------------------------------------------------------- */
 function emvField(id, value) {
   const v = String(value);
@@ -509,7 +547,7 @@ function crc16(payload) {
   for (let i = 0; i < payload.length; i++) {
     crc ^= payload.charCodeAt(i) << 8;
     for (let j = 0; j < 8; j++) {
-      crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) & 0xffff : (crc << 1) & 0xffff;
+      crc = crc & 0x8000 ? ((crc << 1) ^ 0x1021) & 0xffff : (crc << 1) & 0xffff;
     }
   }
   return crc.toString(16).toUpperCase().padStart(4, "0");
@@ -517,14 +555,24 @@ function crc16(payload) {
 
 function buildPixPayload(chave, nome, cidade, valor, txid) {
   const cleanKey = String(chave || "").trim();
-  const cleanName = (nome || "BORAFECHA").normalize("NFD").replace(/[\u0300-\u036f]/g, "").slice(0, 25).toUpperCase() || "BORAFECHA";
-  const cleanCity = (cidade || "SAO PAULO").normalize("NFD").replace(/[\u0300-\u036f]/g, "").slice(0, 15).toUpperCase() || "SAO PAULO";
+  const cleanName =
+    (nome || "BORAFECHA")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .slice(0, 25)
+      .toUpperCase() || "BORAFECHA";
+  const cleanCity =
+    (cidade || "SAO PAULO")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .slice(0, 15)
+      .toUpperCase() || "SAO PAULO";
   const cleanTxid = (txid || "***").replace(/[^A-Za-z0-9*]/g, "").slice(0, 25) || "***";
 
   const merchantAccount = emvField("00", "br.gov.bcb.pix") + emvField("01", cleanKey);
   const additionalData = emvField("05", cleanTxid);
 
-  let payload =
+  const payload =
     emvField("00", "01") +
     emvField("26", merchantAccount) +
     emvField("52", "0000") +
@@ -539,55 +587,424 @@ function buildPixPayload(chave, nome, cidade, valor, txid) {
   return payload + crc16(payload);
 }
 
-/* Matriz visual determinística para o canvas quando não há lib externa de QR */
-function drawPixMatrix(canvas, text) {
-  const ctx = canvas.getContext("2d");
-  const size = canvas.width;
-  const cells = 29;
-  const pad = 16;
-  const cellSize = (size - pad * 2) / cells;
+/* --------------------------------------------------------------------------
+   Gerador Real de QR Code Offline (ISO-18004, ECC M, sem CDN)
+   -------------------------------------------------------------------------- */
+const QRCodeLocal = (() => {
+  const EXP = new Uint8Array(512);
+  const LOG = new Uint8Array(256);
+  let x = 1;
+  for (let i = 0; i < 255; i++) {
+    EXP[i] = x;
+    LOG[x] = i;
+    x <<= 1;
+    if (x & 0x100) x ^= 0x11d;
+  }
+  for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
 
-  ctx.fillStyle = "#ffffff";
-  ctx.fillRect(0, 0, size, size);
-  ctx.fillStyle = "#0d0d0f";
+  const gfMul = (a, b) => (a && b ? EXP[(LOG[a] + LOG[b]) % 255] : 0);
 
-  const drawFinder = (gx, gy) => {
-    for (let y = 0; y < 7; y++) {
-      for (let x = 0; x < 7; x++) {
-        const border = x === 0 || x === 6 || y === 0 || y === 6;
-        const center = x >= 2 && x <= 4 && y >= 2 && y <= 4;
-        if (border || center) {
-          ctx.fillRect(pad + (gx + x) * cellSize, pad + (gy + y) * cellSize, Math.ceil(cellSize), Math.ceil(cellSize));
+  function rsGeneratorPoly(ecLen) {
+    let poly = [1];
+    for (let i = 0; i < ecLen; i++) {
+      const next = new Array(poly.length + 1).fill(0);
+      const factor = EXP[i];
+      for (let j = 0; j < poly.length; j++) {
+        next[j] ^= poly[j];
+        next[j + 1] ^= gfMul(poly[j], factor);
+      }
+      poly = next;
+    }
+    return poly;
+  }
+
+  function rsEncode(data, ecLen) {
+    const gen = rsGeneratorPoly(ecLen);
+    const msg = data.concat(new Array(ecLen).fill(0));
+    for (let i = 0; i < data.length; i++) {
+      const coef = msg[i];
+      if (!coef) continue;
+      for (let j = 0; j < gen.length; j++) {
+        msg[i + j] ^= gfMul(gen[j], coef);
+      }
+    }
+    return msg.slice(data.length);
+  }
+
+  const VERSION_SPECS = [
+    null,
+    { total: 26, ec: 10, cap: 14 },
+    { total: 44, ec: 16, cap: 26 },
+    { total: 70, ec: 26, cap: 42 },
+    { total: 100, ec: 18, blocks: 2, cap: 62 },
+    { total: 134, ec: 24, blocks: 2, cap: 84 },
+    { total: 172, ec: 16, blocks: 4, cap: 106 },
+    { total: 196, ec: 18, blocks: 4, cap: 122 },
+    { total: 242, ec: 22, blocks: 4, cap: 152 },
+    { total: 292, ec: 22, blocks: 5, cap: 180 },
+    { total: 346, ec: 26, blocks: 6, cap: 213 }
+  ];
+
+  function pickVersion(byteLen) {
+    for (let v = 1; v <= 10; v++) {
+      if (byteLen <= VERSION_SPECS[v].cap) return v;
+    }
+    return null;
+  }
+
+  function getBlockLayout(version, totalCodewords, ecPerBlock) {
+    const spec = VERSION_SPECS[version];
+    const blocks = spec.blocks || 1;
+    const ec = ecPerBlock || spec.ec;
+    const dataTotal = totalCodewords - ec * blocks;
+    const baseLen = Math.floor(dataTotal / blocks);
+    const extra = dataTotal % blocks;
+    const layouts = [];
+    for (let b = 0; b < blocks; b++) {
+      layouts.push({
+        dataLen: baseLen + (b >= blocks - extra ? 1 : 0),
+        ecLen: ec
+      });
+    }
+    return layouts;
+  }
+
+  function buildDataCodewords(bytes, version) {
+    const spec = VERSION_SPECS[version];
+    const totalBlocks = spec.blocks || 1;
+    const totalDataCodewords = spec.total - spec.ec * totalBlocks;
+    const ccBits = version <= 9 ? 8 : 16;
+
+    const bits = [];
+    const pushBits = (val, len) => {
+      for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1);
+    };
+
+    pushBits(0b0100, 4);
+    pushBits(bytes.length, ccBits);
+    for (const b of bytes) pushBits(b, 8);
+
+    const maxBits = totalDataCodewords * 8;
+    const term = Math.min(4, maxBits - bits.length);
+    if (term > 0) pushBits(0, term);
+    while (bits.length % 8 !== 0) bits.push(0);
+
+    const codewords = [];
+    for (let i = 0; i < bits.length; i += 8) {
+      let cw = 0;
+      for (let j = 0; j < 8; j++) cw = (cw << 1) | bits[i + j];
+      codewords.push(cw);
+    }
+
+    const pads = [0xec, 0x11];
+    let p = 0;
+    while (codewords.length < totalDataCodewords) {
+      codewords.push(pads[p % 2]);
+      p++;
+    }
+    return codewords;
+  }
+
+  function interleave(codewords, version) {
+    const spec = VERSION_SPECS[version];
+    const layouts = getBlockLayout(version, spec.total, spec.ec);
+    const dataBlocks = [];
+    const ecBlocks = [];
+    let offset = 0;
+
+    for (const l of layouts) {
+      const slice = codewords.slice(offset, offset + l.dataLen);
+      offset += l.dataLen;
+      dataBlocks.push(slice);
+      ecBlocks.push(rsEncode(slice, l.ecLen));
+    }
+
+    const out = [];
+    const maxData = Math.max(...dataBlocks.map((b) => b.length));
+    for (let i = 0; i < maxData; i++) {
+      for (const b of dataBlocks) if (i < b.length) out.push(b[i]);
+    }
+    const maxEc = Math.max(...ecBlocks.map((b) => b.length));
+    for (let i = 0; i < maxEc; i++) {
+      for (const b of ecBlocks) if (i < b.length) out.push(b[i]);
+    }
+    return out;
+  }
+
+  const ALIGN_CENTERS = {
+    2: [6, 18],
+    3: [6, 22],
+    4: [6, 26],
+    5: [6, 30],
+    6: [6, 34],
+    7: [6, 22, 38],
+    8: [6, 24, 42],
+    9: [6, 26, 46],
+    10: [6, 28, 50]
+  };
+
+  function createMatrix(version) {
+    const size = version * 4 + 17;
+    const grid = Array.from({ length: size }, () => new Int8Array(size));
+    const reserved = Array.from({ length: size }, () => new Uint8Array(size));
+
+    const setModule = (r, c, dark, isReserved = true) => {
+      if (r < 0 || c < 0 || r >= size || c >= size) return;
+      grid[r][c] = dark ? 1 : -1;
+      if (isReserved) reserved[r][c] = 1;
+    };
+
+    const drawFinder = (top, left) => {
+      for (let r = -1; r <= 7; r++) {
+        for (let c = -1; c <= 7; c++) {
+          const rr = top + r;
+          const cc = left + c;
+          if (rr < 0 || cc < 0 || rr >= size || cc >= size) continue;
+          const inBox = r >= 0 && r <= 6 && c >= 0 && c <= 6;
+          const border = r === 0 || r === 6 || c === 0 || c === 6;
+          const center = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+          setModule(rr, cc, inBox && (border || center));
+        }
+      }
+    };
+
+    drawFinder(0, 0);
+    drawFinder(0, size - 7);
+    drawFinder(size - 7, 0);
+
+    const centers = ALIGN_CENTERS[version];
+    if (centers) {
+      for (const r of centers) {
+        for (const c of centers) {
+          if (reserved[r][c]) continue;
+          for (let dr = -2; dr <= 2; dr++) {
+            for (let dc = -2; dc <= 2; dc++) {
+              const dark = Math.max(Math.abs(dr), Math.abs(dc)) !== 1;
+              setModule(r + dr, c + dc, dark);
+            }
+          }
         }
       }
     }
-  };
 
-  drawFinder(0, 0);
-  drawFinder(cells - 7, 0);
-  drawFinder(0, cells - 7);
+    for (let i = 8; i < size - 8; i++) {
+      if (!reserved[6][i]) setModule(6, i, i % 2 === 0);
+      if (!reserved[i][6]) setModule(i, 6, i % 2 === 0);
+    }
 
-  let hash = 2166136261;
-  for (let i = 0; i < text.length; i++) {
-    hash ^= text.charCodeAt(i);
-    hash = Math.imul(hash, 16777619);
+    setModule(size - 8, 8, true);
+
+    for (let i = 0; i < 9; i++) {
+      reserved[8][i] = 1;
+      reserved[i][8] = 1;
+    }
+    for (let i = 0; i < 8; i++) {
+      reserved[8][size - 1 - i] = 1;
+      reserved[size - 1 - i][8] = 1;
+    }
+
+    if (version >= 7) {
+      for (let i = 0; i < 6; i++) {
+        for (let j = 0; j < 3; j++) {
+          reserved[i][size - 11 + j] = 1;
+          reserved[size - 11 + j][i] = 1;
+        }
+      }
+    }
+
+    return { size, grid, reserved };
   }
 
-  for (let y = 0; y < cells; y++) {
-    for (let x = 0; x < cells; x++) {
-      const inFinder = (x < 8 && y < 8) || (x >= cells - 8 && y < 8) || (x < 8 && y >= cells - 8);
-      if (inFinder) continue;
-      const bit = ((hash >>> ((x * 7 + y * 13) % 24)) ^ (x * y + iSeed(text, x, y))) & 1;
-      if (bit) {
-        ctx.fillRect(pad + x * cellSize, pad + y * cellSize, Math.ceil(cellSize), Math.ceil(cellSize));
+  function placeBits(matrix, bits) {
+    const { size, grid, reserved } = matrix;
+    let idx = 0;
+    let dir = -1;
+    for (let col = size - 1; col > 0; col -= 2) {
+      if (col === 6) col = 5;
+      for (let count = 0; count < size; count++) {
+        const row = dir === -1 ? size - 1 - count : count;
+        for (let dc = 0; dc < 2; dc++) {
+          const c = col - dc;
+          if (reserved[row][c]) continue;
+          const bit = idx < bits.length ? bits[idx++] : 0;
+          grid[row][c] = bit ? 1 : -1;
+        }
+      }
+      dir = -dir;
+    }
+  }
+
+  function maskFn(id, r, c) {
+    switch (id) {
+      case 0: return (r + c) % 2 === 0;
+      case 1: return r % 2 === 0;
+      case 2: return c % 3 === 0;
+      case 3: return (r + c) % 3 === 0;
+      case 4: return (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0;
+      case 5: return ((r * c) % 2) + ((r * c) % 3) === 0;
+      case 6: return (((r * c) % 2) + ((r * c) % 3)) % 2 === 0;
+      case 7: return (((r + c) % 2) + ((r * c) % 3)) % 2 === 0;
+      default: return false;
+    }
+  }
+
+  function formatBits(ecBits, maskId) {
+    const data = (ecBits << 3) | maskId;
+    let rem = data << 10;
+    const gen = 0x537;
+    for (let i = 14; i >= 10; i--) {
+      if ((rem >>> i) & 1) rem ^= gen << (i - 10);
+    }
+    return ((data << 10) | rem) ^ 0x5412;
+  }
+
+  function versionBits(version) {
+    let rem = version << 12;
+    const gen = 0x1f25;
+    for (let i = 17; i >= 12; i--) {
+      if ((rem >>> i) & 1) rem ^= gen << (i - 12);
+    }
+    return (version << 12) | rem;
+  }
+
+  function applyFormatAndVersion(matrix, version, maskId) {
+    const { size, grid } = matrix;
+    const fmt = formatBits(0b00, maskId);
+    const coordsA = [
+      [8, 0], [8, 1], [8, 2], [8, 3], [8, 4], [8, 5], [8, 7], [8, 8],
+      [7, 8], [5, 8], [4, 8], [3, 8], [2, 8], [1, 8], [0, 8]
+    ];
+    for (let i = 0; i < 15; i++) {
+      const bit = (fmt >>> (14 - i)) & 1 ? 1 : -1;
+      const [r, c] = coordsA[i];
+      grid[r][c] = bit;
+    }
+    for (let i = 0; i < 7; i++) {
+      const bit = (fmt >>> (14 - i)) & 1 ? 1 : -1;
+      grid[size - 1 - i][8] = bit;
+    }
+    for (let i = 7; i < 15; i++) {
+      const bit = (fmt >>> (14 - i)) & 1 ? 1 : -1;
+      grid[8][size - 15 + i] = bit;
+    }
+
+    if (version >= 7) {
+      const ver = versionBits(version);
+      for (let i = 0; i < 18; i++) {
+        const bit = (ver >>> i) & 1 ? 1 : -1;
+        const r = Math.floor(i / 3);
+        const c = size - 11 + (i % 3);
+        grid[r][c] = bit;
+        grid[c][r] = bit;
       }
     }
   }
-}
 
-function iSeed(text, x, y) {
-  return text.charCodeAt((x + y * 3) % text.length) || 0;
-}
+  function penaltyScore(grid, size) {
+    let score = 0;
+    for (let r = 0; r < size; r++) {
+      let run = 1;
+      for (let c = 1; c < size; c++) {
+        if (grid[r][c] === grid[r][c - 1]) run++;
+        else {
+          if (run >= 5) score += run - 2;
+          run = 1;
+        }
+      }
+      if (run >= 5) score += run - 2;
+    }
+    for (let c = 0; c < size; c++) {
+      let run = 1;
+      for (let r = 1; r < size; r++) {
+        if (grid[r][c] === grid[r - 1][c]) run++;
+        else {
+          if (run >= 5) score += run - 2;
+          run = 1;
+        }
+      }
+      if (run >= 5) score += run - 2;
+    }
+    return score;
+  }
+
+  function encode(text) {
+    const bytes = Array.from(new TextEncoder().encode(String(text || "")));
+    const version = pickVersion(bytes.length);
+    if (!version) return null;
+
+    const dataCw = buildDataCodewords(bytes, version);
+    const stream = interleave(dataCw, version);
+    const bits = [];
+    for (const cw of stream) {
+      for (let i = 7; i >= 0; i--) bits.push((cw >>> i) & 1);
+    }
+
+    const base = createMatrix(version);
+    placeBits(base, bits);
+
+    let bestMask = 0;
+    let bestScore = Infinity;
+    let bestGrid = null;
+
+    for (let m = 0; m < 8; m++) {
+      const candidate = base.grid.map((row) => row.slice());
+      for (let r = 0; r < base.size; r++) {
+        for (let c = 0; c < base.size; c++) {
+          if (base.reserved[r][c]) continue;
+          const dark = candidate[r][c] === 1;
+          candidate[r][c] = (dark ^ maskFn(m, r, c)) ? 1 : -1;
+        }
+      }
+      const tempMatrix = { size: base.size, grid: candidate, reserved: base.reserved };
+      applyFormatAndVersion(tempMatrix, version, m);
+      const sc = penaltyScore(candidate, base.size);
+      if (sc < bestScore) {
+        bestScore = sc;
+        bestMask = m;
+        bestGrid = candidate;
+      }
+    }
+
+    return { size: base.size, grid: bestGrid, mask: bestMask };
+  }
+
+  function drawToCanvas(canvas, text) {
+    const ctx = canvas.getContext("2d");
+    const sizePx = canvas.width;
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, sizePx, sizePx);
+
+    const qr = encode(text);
+    if (!qr) {
+      ctx.fillStyle = "#0d0d0f";
+      ctx.font = "600 13px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("Texto Pix longo para QR v10", sizePx / 2, sizePx / 2 - 8);
+      ctx.fillText("Use o Copia e Cola abaixo", sizePx / 2, sizePx / 2 + 12);
+      return false;
+    }
+
+    const quiet = 4;
+    const totalModules = qr.size + quiet * 2;
+    const cell = sizePx / totalModules;
+
+    ctx.fillStyle = "#0d0d0f";
+    for (let r = 0; r < qr.size; r++) {
+      for (let c = 0; c < qr.size; c++) {
+        if (qr.grid[r][c] === 1) {
+          const x0 = Math.floor((c + quiet) * cell);
+          const y0 = Math.floor((r + quiet) * cell);
+          const x1 = Math.ceil((c + quiet + 1) * cell);
+          const y1 = Math.ceil((r + quiet + 1) * cell);
+          ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
+        }
+      }
+    }
+    return true;
+  }
+
+  return { encode, drawToCanvas };
+})();
 
 function initPix() {
   $("#btn-gerar-pix").addEventListener("click", () => {
@@ -599,12 +1016,18 @@ function initPix() {
     }
     const valor = Number($("#pix-valor").value) || 0;
     const txid = $("#pix-desc").value.trim();
-    const payload = buildPixPayload(chave, state.settings.nome, state.settings.cidade, valor, txid);
+    const payload = buildPixPayload(
+      chave,
+      state.settings.nome,
+      state.settings.cidade,
+      valor,
+      txid
+    );
 
     $("#pix-copia-cola").value = payload;
     $("#pix-resultado").hidden = false;
-    drawPixMatrix($("#pix-qr-canvas"), payload);
-    showToast("Código Pix gerado!");
+    const ok = QRCodeLocal.drawToCanvas($("#pix-qr-canvas"), payload);
+    showToast(ok ? "QR Code Pix gerado!" : "Copia e Cola pronto!");
   });
 
   $("#btn-copiar-pix").addEventListener("click", async () => {
@@ -633,7 +1056,9 @@ function initBackup() {
       caixa: state.caixa,
       orcamento: state.orcamento
     };
-    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const blob = new Blob([JSON.stringify(payload, null, 2)], {
+      type: "application/json"
+    });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -650,9 +1075,18 @@ function initBackup() {
     reader.onload = () => {
       try {
         const data = JSON.parse(String(reader.result || "{}"));
-        if (data.settings) { state.settings = { ...state.settings, ...data.settings }; saveSettings(); }
-        if (Array.isArray(data.caixa)) { state.caixa = data.caixa; saveCaixa(); }
-        if (data.orcamento) { state.orcamento = { ...state.orcamento, ...data.orcamento }; saveOrcamento(); }
+        if (data.settings) {
+          state.settings = { ...state.settings, ...data.settings };
+          saveSettings();
+        }
+        if (Array.isArray(data.caixa)) {
+          state.caixa = data.caixa;
+          saveCaixa();
+        }
+        if (data.orcamento) {
+          state.orcamento = { ...state.orcamento, ...data.orcamento };
+          saveOrcamento();
+        }
         renderOrcamento();
         renderCaixa();
         showToast("Backup restaurado!");
