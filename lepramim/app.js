@@ -4,6 +4,7 @@
   const ZOOM_MIN = 1;
   const ZOOM_MAX = 4;
   const ZOOM_STEP = 0.5;
+  const OCR_LANG = 'por';
 
   const CONTRAST_MODES = [
     { id: 'normal', label: 'Cor', spoken: 'Modo de cor normal' },
@@ -48,7 +49,11 @@
     torchOn: false,
     slowSpeech: true,
     lastText: '',
-    deferredInstallPrompt: null
+    deferredInstallPrompt: null,
+    ocrWorker: null,
+    ocrWorkerPromise: null,
+    ocrQueue: Promise.resolve(),
+    speechQueueId: 0
   };
 
   function supportsSpeech() {
@@ -70,23 +75,64 @@
   }
 
   function stopSpeech() {
+    state.speechQueueId += 1;
     if (supportsSpeech()) {
       window.speechSynthesis.cancel();
     }
+  }
+
+  function splitTextForSpeech(text, maxLen = 220) {
+    const clean = (text || '').replace(/\s+/g, ' ').trim();
+    if (!clean) return [];
+    if (clean.length <= maxLen) return [clean];
+
+    const sentences = clean.split(/(?<=[.!?;\n])\s+/);
+    const chunks = [];
+    let current = '';
+
+    for (const part of sentences) {
+      if ((current + ' ' + part).trim().length <= maxLen) {
+        current = (current + ' ' + part).trim();
+      } else {
+        if (current) chunks.push(current);
+        if (part.length > maxLen) {
+          for (let i = 0; i < part.length; i += maxLen) {
+            chunks.push(part.slice(i, i + maxLen));
+          }
+          current = '';
+        } else {
+          current = part;
+        }
+      }
+    }
+    if (current) chunks.push(current);
+    return chunks;
   }
 
   function speak(text, { interrupt = true } = {}) {
     if (!supportsSpeech() || !text) return;
     if (interrupt) stopSpeech();
 
-    const utterance = new SpeechSynthesisUtterance(text);
+    const queueId = state.speechQueueId;
+    const chunks = splitTextForSpeech(text);
     const voice = pickPortugueseVoice();
-    if (voice) utterance.voice = voice;
-    utterance.lang = 'pt-BR';
-    utterance.rate = state.slowSpeech ? 0.78 : 1.0;
-    utterance.pitch = 1.0;
+    const rate = state.slowSpeech ? 0.78 : 1.0;
 
-    window.speechSynthesis.speak(utterance);
+    chunks.forEach((chunk, idx) => {
+      const utterance = new SpeechSynthesisUtterance(chunk);
+      if (voice) utterance.voice = voice;
+      utterance.lang = 'pt-BR';
+      utterance.rate = rate;
+      utterance.pitch = 1.0;
+
+      utterance.onerror = () => {
+        if (idx === chunks.length - 1 && queueId === state.speechQueueId) {
+          window.speechSynthesis.cancel();
+        }
+      };
+
+      window.speechSynthesis.speak(utterance);
+    });
   }
 
   function setStatus(text, mode = 'default') {
@@ -140,14 +186,14 @@
     const vh = video.videoHeight;
     if (!vw || !vh) return false;
 
-    // Recorta a área central correspondente ao zoom mantendo a proporção real
-    const cropRatio = 1 / state.zoom;
+    const zoomFactor = Math.max(1, state.zoom) * 1.1;
+    const cropRatio = Math.min(1, 1 / zoomFactor);
     const sw = Math.max(1, Math.round(vw * cropRatio));
     const sh = Math.max(1, Math.round(vh * cropRatio));
     const sx = Math.round((vw - sw) / 2);
     const sy = Math.round((vh - sh) / 2);
 
-    const targetWidth = Math.min(1400, sw);
+    const targetWidth = Math.min(1800, Math.max(1024, Math.round(sw * 1.2)));
     const scale = targetWidth / sw;
     canvas.width = targetWidth;
     canvas.height = Math.max(1, Math.round(sh * scale));
@@ -155,14 +201,237 @@
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
     if (!ctx) return false;
 
-    ctx.filter =
-      state.contrastIndex === 3
-        ? 'invert(100%) grayscale(100%) contrast(185%)'
-        : 'grayscale(100%) contrast(185%) brightness(108%)';
-
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(video, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
-    ctx.filter = 'none';
     return true;
+  }
+
+  function computeOtsuThreshold(gray, width, height) {
+    const hist = new Int32Array(256);
+    const total = width * height;
+    for (let i = 0; i < total; i++) hist[gray[i]]++;
+
+    let sum = 0;
+    for (let t = 0; t < 256; t++) sum += t * hist[t];
+
+    let sumB = 0;
+    let wB = 0;
+    let maxVar = -1;
+    let threshold = 138;
+
+    for (let t = 0; t < 256; t++) {
+      wB += hist[t];
+      if (wB === 0) continue;
+      const wF = total - wB;
+      if (wF === 0) break;
+      sumB += t * hist[t];
+      const mB = sumB / wB;
+      const mF = (sum - sumB) / wF;
+      const betweenVar = wB * wF * (mB - mF) * (mB - mF);
+      if (betweenVar > maxVar) {
+        maxVar = betweenVar;
+        threshold = t;
+      }
+    }
+
+    return threshold;
+  }
+
+  function buildOcrVariantCanvas(sourceCanvas, { invert = false, bias = 0, border = 24 }) {
+    const w = sourceCanvas.width;
+    const h = sourceCanvas.height;
+    const out = document.createElement('canvas');
+    out.width = w + border * 2;
+    out.height = h + border * 2;
+
+    const ctx = out.getContext('2d', { willReadFrequently: true });
+    if (!ctx) return sourceCanvas;
+
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, out.width, out.height);
+    ctx.drawImage(sourceCanvas, border, border, w, h);
+
+    const img = ctx.getImageData(0, 0, out.width, out.height);
+    const data = img.data;
+    const total = out.width * out.height;
+    const gray = new Uint8ClampedArray(total);
+
+    for (let i = 0, p = 0; i < data.length; i += 4, p++) {
+      let y = Math.round(0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]);
+      if (invert) y = 255 - y;
+      gray[p] = y;
+    }
+
+    const otsu = computeOtsuThreshold(gray, out.width, out.height);
+    const cut = Math.min(225, Math.max(50, otsu + bias));
+
+    for (let i = 0, p = 0; i < data.length; i += 4, p++) {
+      const v = gray[p] >= cut ? 255 : 0;
+      data[i] = v;
+      data[i + 1] = v;
+      data[i + 2] = v;
+    }
+
+    ctx.putImageData(img, 0, 0);
+    return out;
+  }
+
+  function isNoiseLine(line) {
+    const t = (line || '').trim();
+    if (t.length < 2) return true;
+    if (/^[^a-zA-ZÀ-ÿ0-9]+$/.test(t)) return true;
+    const alphaNum = (t.match(/[a-zA-ZÀ-ÿ0-9]/g) || []).length;
+    return alphaNum / t.length < 0.45;
+  }
+
+  function extractOrderedLines(ocrData) {
+    const lines = Array.isArray(ocrData?.lines) ? ocrData.lines : [];
+
+    if (lines.length > 0) {
+      const sorted = [...lines]
+        .map((line) => ({
+          text: (line.text || '')
+            .replace(/[|~`^_=<>\\]+/g, ' ')
+            .replace(/\s+/g, ' ')
+            .trim(),
+          y0: line.bbox?.y0 ?? 0,
+          h: Math.max(1, (line.bbox?.y1 ?? 0) - (line.bbox?.y0 ?? 0)),
+          conf: typeof line.confidence === 'number' ? line.confidence : 55
+        }))
+        .filter((l) => l.text.length > 0 && (l.conf >= 30 || !isNoiseLine(l.text)))
+        .sort((a, b) => a.y0 - b.y0);
+
+      const rows = [];
+      for (const item of sorted) {
+        const prev = rows[rows.length - 1];
+        const tolerance = Math.min(prev?.h ?? item.h, item.h) * 0.4;
+        if (prev && Math.abs(item.y0 - prev.y0) <= tolerance) {
+          prev.parts.push(item.text);
+          prev.y0 = Math.min(prev.y0, item.y0);
+          prev.h = Math.max(prev.h, item.h);
+        } else {
+          rows.push({ parts: [item.text], y0: item.y0, h: item.h });
+        }
+      }
+
+      const joined = rows
+        .map((r) => r.parts.join(' · '))
+        .filter((row) => !isNoiseLine(row))
+        .join('\n');
+
+      if (joined) return joined;
+    }
+
+    return (ocrData?.text || '')
+      .replace(/[|~`^_=<>\\]+/g, ' ')
+      .replace(/\n{3,}/g, '\n\n')
+      .replace(/[ \t]{2,}/g, ' ')
+      .trim();
+  }
+
+  function scoreCandidate(text, confidence) {
+    const clean = (text || '').trim();
+    if (!clean) return -999;
+
+    const letters = (clean.match(/[a-zA-ZÀ-ÿ0-9]/g) || []).length;
+    const words = clean.split(/\s+/).filter((w) => /[a-zA-ZÀ-ÿ0-9]{2,}/.test(w)).length;
+    const conf = typeof confidence === 'number' ? confidence : 50;
+    const weird = (clean.match(/[~`^_=<>\\|]/g) || []).length;
+
+    return conf * 1.4 + letters * 0.45 + words * 6 - weird * 18;
+  }
+
+  async function ensureOcrWorker(onProgress) {
+    if (typeof window.Tesseract === 'undefined') {
+      throw new Error('Tesseract não carregado');
+    }
+
+    if (state.ocrWorker) {
+      return state.ocrWorker;
+    }
+
+    if (!state.ocrWorkerPromise) {
+      state.ocrWorkerPromise = (async () => {
+        const worker = await window.Tesseract.createWorker(OCR_LANG, 1, {
+          logger: (m) => {
+            if (typeof onProgress === 'function') onProgress(m);
+          }
+        });
+        state.ocrWorker = worker;
+        return worker;
+      })().catch((err) => {
+        state.ocrWorkerPromise = null;
+        throw err;
+      });
+    }
+
+    return state.ocrWorkerPromise;
+  }
+
+  async function recognizeWithBestVariant(sourceCanvas, isInvertedContrast) {
+    const variants = [
+      { name: 'otsu-6', psm: '6', invert: isInvertedContrast, bias: 6 },
+      { name: 'soft-6', psm: '6', invert: isInvertedContrast, bias: -12 },
+      { name: 'col-4', psm: '4', invert: !isInvertedContrast, bias: 4 }
+    ];
+
+    let best = { text: '', score: -999 };
+    let worker = null;
+
+    try {
+      worker = await ensureOcrWorker((m) => {
+        if (m && m.status === 'recognizing text' && typeof m.progress === 'number') {
+          setStatus(`LENDO ${Math.round(m.progress * 100)}%`, 'busy');
+        }
+      });
+    } catch (_) {
+      worker = null;
+    }
+
+    for (let i = 0; i < variants.length; i++) {
+      const v = variants[i];
+      setStatus(`ANALISANDO ${i + 1}/${variants.length}`, 'busy');
+      const variantCanvas = buildOcrVariantCanvas(sourceCanvas, {
+        invert: v.invert,
+        bias: v.bias
+      });
+
+      let data = null;
+      if (worker && typeof worker.setParameters === 'function') {
+        await worker.setParameters({
+          tessedit_pageseg_mode: v.psm,
+          preserve_interword_spaces: '1'
+        });
+        const res = await worker.recognize(variantCanvas);
+        data = res?.data;
+      } else {
+        const res = await window.Tesseract.recognize(variantCanvas, OCR_LANG, {
+          tessedit_pageseg_mode: v.psm,
+          preserve_interword_spaces: '1'
+        });
+        data = res?.data;
+      }
+
+      const text = extractOrderedLines(data);
+      const score = scoreCandidate(text, data?.confidence);
+      if (score > best.score) {
+        best = { text, score };
+      }
+
+      // Se a primeira leitura já veio longa e com confiança sólida, evita gastar bateria extra
+      if (i === 0 && (data?.confidence ?? 0) >= 82 && text.length >= 25) {
+        break;
+      }
+    }
+
+    return best.text;
+  }
+
+  function enqueueOcr(fn) {
+    const next = state.ocrQueue.then(fn, fn);
+    state.ocrQueue = next.catch(() => {});
+    return next;
   }
 
   async function toggleFreeze() {
@@ -219,42 +488,6 @@
     }
   }
 
-  function extractOrderedLines(ocrData) {
-    const lines = Array.isArray(ocrData?.lines) ? ocrData.lines : [];
-
-    if (lines.length > 0) {
-      const sorted = [...lines]
-        .map((line) => ({
-          text: (line.text || '').replace(/\s+/g, ' ').trim(),
-          y0: line.bbox?.y0 ?? 0,
-          h: Math.max(1, (line.bbox?.y1 ?? 0) - (line.bbox?.y0 ?? 0))
-        }))
-        .filter((l) => l.text.length > 0)
-        .sort((a, b) => a.y0 - b.y0);
-
-      const rows = [];
-      for (const item of sorted) {
-        const prev = rows[rows.length - 1];
-        const tolerance = Math.min(prev?.h ?? item.h, item.h) * 0.45;
-        if (prev && Math.abs(item.y0 - prev.y0) <= tolerance) {
-          prev.parts.push(item.text);
-          prev.y0 = Math.min(prev.y0, item.y0);
-          prev.h = Math.max(prev.h, item.h);
-        } else {
-          rows.push({ parts: [item.text], y0: item.y0, h: item.h });
-        }
-      }
-
-      return rows.map((r) => r.parts.join('  —  ')).join('\n');
-    }
-
-    return (ocrData?.text || '')
-      .replace(/[|]/g, 'I')
-      .replace(/\n{3,}/g, '\n\n')
-      .replace(/[ \t]{2,}/g, ' ')
-      .trim();
-  }
-
   async function readTextAloud() {
     if (state.isReading) return;
 
@@ -284,21 +517,13 @@
     speak('Aguarde, estou lendo o texto.');
 
     try {
-      const result = await window.Tesseract.recognize(els.canvas, 'por', {
-        tessedit_pageseg_mode: '6',
-        preserve_interword_spaces: '1',
-        logger: (m) => {
-          if (m && m.status === 'recognizing text' && typeof m.progress === 'number') {
-            const pct = Math.round(m.progress * 100);
-            setStatus(`LENDO ${pct}%`, 'busy');
-          }
-        }
-      });
+      const cleaned = await enqueueOcr(() =>
+        recognizeWithBestVariant(els.canvas, state.contrastIndex === 3)
+      );
 
-      const cleaned = extractOrderedLines(result?.data);
       const finalText =
         cleaned ||
-        'Não consegui identificar letras nítidas. Aproxime a câmera, ligue a luz ou congele a imagem e tente de novo.';
+        'Não consegui identificar letras nítidas. Aproxime a câmera, ligue a luz, evite brilho no plástico e congele antes de ouvir.';
 
       state.lastText = finalText;
       openReader(finalText);
@@ -405,6 +630,12 @@
     state.track = stream.getVideoTracks()[0] || null;
     state.isFrozen = false;
 
+    if (state.track && typeof state.track.applyConstraints === 'function') {
+      state.track
+        .applyConstraints({ advanced: [{ focusMode: 'continuous' }] })
+        .catch(() => {});
+    }
+
     if (els.canvas) els.canvas.hidden = true;
     if (els.video) {
       els.video.hidden = false;
@@ -454,7 +685,7 @@
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/lepramim/sw.js').catch(() => {});
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
       });
     }
   }
@@ -493,6 +724,11 @@
     window.addEventListener('pagehide', () => {
       stopSpeech();
       stopCameraTracks();
+      if (state.ocrWorker && typeof state.ocrWorker.terminate === 'function') {
+        state.ocrWorker.terminate().catch(() => {});
+        state.ocrWorker = null;
+        state.ocrWorkerPromise = null;
+      }
     });
   }
 
