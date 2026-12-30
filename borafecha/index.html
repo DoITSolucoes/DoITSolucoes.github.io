@@ -76,13 +76,13 @@
   <!-- Cabeçalho fixo compacto -->
   <header class="app-header">
     <div class="header-inner">
-      <div class="brand">
+            <button type="button" id="btn-go-home" class="brand brand-btn" aria-label="Ir para a tela inicial BoraFecha">
         <span class="brand-mark" aria-hidden="true">✓</span>
         <div>
           <h1 class="brand-name">BoraFecha</h1>
           <p class="brand-sub">Ferramentas do MEI</p>
         </div>
-      </div>
+      </button>
 
       <button type="button" id="btn-open-settings" class="btn-icon" aria-label="Abrir configurações da empresa" title="Meus dados e Pix">
         <span aria-hidden="true">⚙</span>
@@ -93,7 +93,46 @@
 
   <!-- Conteúdo Principal (SPA) -->
   <main id="main-content" class="app-main">
+        <!-- ABA 0: HOME (TELA NEUTRA) -->
+    <section id="tab-home" class="tab-panel" role="tabpanel" aria-labelledby="nav-home" hidden>
+      <div class="panel-header">
+        <h2>Olá, <span id="home-nome-empresa">MEI</span></h2>
+        <p>Escolha o que você precisa resolver agora.</p>
+      </div>
 
+      <div class="home-shortcuts">
+        <button type="button" class="home-tile" data-goto="orcamento">
+          <span class="tile-icon" aria-hidden="true">📄</span>
+          <strong>Orçamento / Recibo</strong>
+          <small>PDF e envio no WhatsApp</small>
+        </button>
+        <button type="button" class="home-tile" data-goto="preco">
+          <span class="tile-icon" aria-hidden="true">🧮</span>
+          <strong>Calcular Preço</strong>
+          <small>Markup com lucro real</small>
+        </button>
+        <button type="button" class="home-tile" data-goto="caixa">
+          <span class="tile-icon" aria-hidden="true">💰</span>
+          <strong>Controle de Caixa</strong>
+          <small>Entradas, saídas e teto MEI</small>
+        </button>
+        <button type="button" class="home-tile" data-goto="pix">
+          <span class="tile-icon" aria-hidden="true">⚡</span>
+          <strong>Cobrança Pix</strong>
+          <small>QR Code e Copia e Cola</small>
+        </button>
+      </div>
+
+      <div class="card home-summary">
+        <div>
+          <span class="result-label">Saldo acumulado no caixa</span>
+          <strong id="home-saldo">R$ 0,00</strong>
+        </div>
+        <button type="button" id="home-btn-settings" class="btn btn-outline btn-sm">
+          Configurar Pix e dados
+        </button>
+      </div>
+    </section>
     <!-- ABA 1: ORÇAMENTO -->
     <section id="tab-orcamento" class="tab-panel active" role="tabpanel" aria-labelledby="nav-orcamento">
       <div class="panel-header">
