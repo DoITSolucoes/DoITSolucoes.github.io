@@ -1,9 +1,10 @@
-const CACHE_NAME = "borafecha-v1";
+const CACHE_NAME = "borafecha-v2";
 const ASSETS = [
   "/borafecha/",
   "/borafecha/index.html",
   "/borafecha/styles.css",
   "/borafecha/app.js",
+  "/borafecha/icon.svg",
   "/borafecha/manifest.json"
 ];
 
