@@ -6,6 +6,10 @@
   const ZOOM_STEP = 0.5;
   const OCR_LANG = 'por';
 
+  // Ajuste aqui se alterar o inset de .scan-guide no CSS
+  const GUIDE_INSET_X = 0.08;
+  const GUIDE_INSET_Y = 0.16;
+
   const CONTRAST_MODES = [
     { id: 'normal', label: 'Cor', spoken: 'Modo de cor normal' },
     { id: 'bw', label: 'P&B', spoken: 'Alto contraste preto e branco' },
@@ -193,7 +197,7 @@
     const viewAspect = viewW / viewH;
     const videoAspect = vw / vh;
 
-    // 1. Equivalente exato ao object-fit: cover
+    // Equivalente exato ao object-fit: cover
     let baseW = vw;
     let baseH = vh;
     if (videoAspect > viewAspect) {
@@ -202,22 +206,20 @@
       baseH = vw / viewAspect;
     }
 
-    // 2. Equivalente exato ao transform: scale(zoom) no centro
+    // Equivalente exato ao transform: scale(zoom) centralizado
     const zoom = Math.max(ZOOM_MIN, state.zoom);
     const sw = Math.max(1, Math.round(baseW / zoom));
     const sh = Math.max(1, Math.round(baseH / zoom));
     const sx = Math.max(0, Math.round((vw - sw) / 2));
     const sy = Math.max(0, Math.round((vh - sh) / 2));
 
-    // 3. Recorte fino opcional da moldura (.scan-guide: inset 14% 8%)
-    const guideX = 0.08;
-    const guideY = 0.14;
-    const gx = sx + Math.round(sw * guideX);
-    const gy = sy + Math.round(sh * guideY);
-    const gw = Math.max(1, Math.round(sw * (1 - guideX * 2)));
-    const gh = Math.max(1, Math.round(sh * (1 - guideY * 2)));
+    // Recorte exato dentro da moldura guia (.scan-guide)
+    const gx = sx + Math.round(sw * GUIDE_INSET_X);
+    const gy = sy + Math.round(sh * GUIDE_INSET_Y);
+    const gw = Math.max(1, Math.round(sw * (1 - GUIDE_INSET_X * 2)));
+    const gh = Math.max(1, Math.round(sh * (1 - GUIDE_INSET_Y * 2)));
 
-    const targetWidth = Math.min(1600, Math.max(900, Math.round(gw * 1.15)));
+    const targetWidth = Math.min(1600, Math.max(960, Math.round(gw * 1.15)));
     const scale = targetWidth / gw;
     canvas.width = targetWidth;
     canvas.height = Math.max(1, Math.round(gh * scale));
@@ -242,7 +244,7 @@
     let sumB = 0;
     let wB = 0;
     let maxVar = -1;
-    let threshold = 138;
+    let threshold = 142;
 
     for (let t = 0; t < 256; t++) {
       wB += hist[t];
@@ -262,7 +264,7 @@
     return threshold;
   }
 
-  function buildOcrVariantCanvas(sourceCanvas, { invert = false, bias = 0, border = 24 }) {
+  function buildOcrVariantCanvas(sourceCanvas, { invert = false, bias = 6, border = 8 }) {
     const w = sourceCanvas.width;
     const h = sourceCanvas.height;
     const out = document.createElement('canvas');
@@ -288,7 +290,8 @@
     }
 
     const otsu = computeOtsuThreshold(gray, out.width, out.height);
-    const cut = Math.min(225, Math.max(50, otsu + bias));
+    // Viés positivo ajuda a apagar transparência do verso de bulas
+    const cut = Math.min(230, Math.max(55, otsu + bias));
 
     for (let i = 0, p = 0; i < data.length; i += 4, p++) {
       const v = gray[p] >= cut ? 255 : 0;
@@ -303,52 +306,68 @@
 
   function isNoiseLine(line) {
     const t = (line || '').trim();
-    if (t.length < 2) return true;
+    if (t.length < 3) return true;
     if (/^[^a-zA-ZÀ-ÿ0-9]+$/.test(t)) return true;
+
+    const words = t.split(/\s+/);
+    const weirdWords = words.filter((w) => {
+      const clean = w.replace(/[^a-zA-ZÀ-ÿ]/g, '');
+      return clean.length >= 5 && !/[aeiouáéíóúâêôãõ]/i.test(clean);
+    });
+    if (weirdWords.length > 0 && weirdWords.length >= words.length * 0.5) return true;
+
     const alphaNum = (t.match(/[a-zA-ZÀ-ÿ0-9]/g) || []).length;
-    return alphaNum / t.length < 0.45;
+    return alphaNum / t.length < 0.55;
+  }
+
+  function computeMedian(values) {
+    if (!values.length) return 0;
+    const sorted = [...values].sort((a, b) => a - b);
+    const mid = Math.floor(sorted.length / 2);
+    return sorted.length % 2 === 0 ? (sorted[mid - 1] + sorted[mid]) / 2 : sorted[mid];
   }
 
   function extractOrderedLines(ocrData) {
-    const lines = Array.isArray(ocrData?.lines) ? ocrData.lines : [];
+    const rawLines = Array.isArray(ocrData?.lines) ? ocrData.lines : [];
 
-    if (lines.length > 0) {
-      const sorted = [...lines]
-        .map((line) => ({
-          text: (line.text || '')
-            .replace(/[|~`^_=<>\\]+/g, ' ')
+    if (rawLines.length > 0) {
+      const parsed = rawLines
+        .map((line) => {
+          const bbox = line.bbox || {};
+          const h = Math.max(1, (bbox.y1 ?? 0) - (bbox.y0 ?? 0));
+          const text = (line.text || '')
+            .replace(/[|]/g, 'I')
+            .replace(/[~`^_=<>\\]+/g, ' ')
             .replace(/\s+/g, ' ')
-            .trim(),
-          y0: line.bbox?.y0 ?? 0,
-          h: Math.max(1, (line.bbox?.y1 ?? 0) - (line.bbox?.y0 ?? 0)),
-          conf: typeof line.confidence === 'number' ? line.confidence : 55
-        }))
-        .filter((l) => l.text.length > 0 && (l.conf >= 30 || !isNoiseLine(l.text)))
-        .sort((a, b) => a.y0 - b.y0);
+            .trim();
+          return {
+            text,
+            y0: bbox.y0 ?? 0,
+            h,
+            conf: typeof line.confidence === 'number' ? line.confidence : 50
+          };
+        })
+        .filter((l) => l.text.length > 0);
 
-      const rows = [];
-      for (const item of sorted) {
-        const prev = rows[rows.length - 1];
-        const tolerance = Math.min(prev?.h ?? item.h, item.h) * 0.4;
-        if (prev && Math.abs(item.y0 - prev.y0) <= tolerance) {
-          prev.parts.push(item.text);
-          prev.y0 = Math.min(prev.y0, item.y0);
-          prev.h = Math.max(prev.h, item.h);
-        } else {
-          rows.push({ parts: [item.text], y0: item.y0, h: item.h });
-        }
-      }
+      const heights = parsed.map((l) => l.h);
+      const medianH = computeMedian(heights);
 
-      const joined = rows
-        .map((r) => r.parts.join(' · '))
-        .filter((row) => !isNoiseLine(row))
-        .join('\n');
+      const ordered = parsed
+        .filter((l) => {
+          // Descarta linhas fantasma muito finas (sangramento do verso de bulas)
+          if (medianH > 0 && l.h < medianH * 0.45) return false;
+          if (l.conf < 44) return false;
+          return !isNoiseLine(l.text);
+        })
+        .sort((a, b) => a.y0 - b.y0)
+        .map((l) => l.text);
 
-      if (joined) return joined;
+      if (ordered.length > 0) return ordered.join('\n');
     }
 
     return (ocrData?.text || '')
-      .replace(/[|~`^_=<>\\]+/g, ' ')
+      .replace(/[|]/g, 'I')
+      .replace(/[~`^_=<>\\]+/g, ' ')
       .replace(/\n{3,}/g, '\n\n')
       .replace(/[ \t]{2,}/g, ' ')
       .trim();
@@ -371,9 +390,7 @@
       throw new Error('Tesseract não carregado');
     }
 
-    if (state.ocrWorker) {
-      return state.ocrWorker;
-    }
+    if (state.ocrWorker) return state.ocrWorker;
 
     if (!state.ocrWorkerPromise) {
       state.ocrWorkerPromise = (async () => {
@@ -395,9 +412,8 @@
 
   async function recognizeWithBestVariant(sourceCanvas, isInvertedContrast) {
     const variants = [
-      { name: 'otsu-6', psm: '6', invert: isInvertedContrast, bias: 6 },
-      { name: 'soft-6', psm: '6', invert: isInvertedContrast, bias: -12 },
-      { name: 'col-4', psm: '4', invert: !isInvertedContrast, bias: 4 }
+      { psm: '6', invert: isInvertedContrast, bias: 14, border: 8 },
+      { psm: '6', invert: isInvertedContrast, bias: 2, border: 8 }
     ];
 
     let best = { text: '', score: -999 };
@@ -415,11 +431,8 @@
 
     for (let i = 0; i < variants.length; i++) {
       const v = variants[i];
-      setStatus(`ANALISANDO ${i + 1}/${variants.length}`, 'busy');
-      const variantCanvas = buildOcrVariantCanvas(sourceCanvas, {
-        invert: v.invert,
-        bias: v.bias
-      });
+      setStatus(`LENDO ${i + 1}/${variants.length}`, 'busy');
+      const variantCanvas = buildOcrVariantCanvas(sourceCanvas, v);
 
       let data = null;
       if (worker && typeof worker.setParameters === 'function') {
@@ -443,8 +456,7 @@
         best = { text, score };
       }
 
-      // Se a primeira leitura já veio longa e com confiança sólida, evita gastar bateria extra
-      if (i === 0 && (data?.confidence ?? 0) >= 82 && text.length >= 25) {
+      if (i === 0 && (data?.confidence ?? 0) >= 75 && text.length >= 40) {
         break;
       }
     }
@@ -536,6 +548,7 @@
     }
 
     state.isReading = true;
+    if (els.app) els.app.classList.add('is-reading');
     if (els.btnLer) els.btnLer.disabled = true;
     setStatus('LENDO...', 'busy');
     speak('Aguarde, estou lendo o texto.');
@@ -547,7 +560,7 @@
 
       const finalText =
         cleaned ||
-        'Não consegui identificar letras nítidas. Aproxime a câmera, ligue a luz, evite brilho no plástico e congele antes de ouvir.';
+        'Não consegui identificar letras nítidas. Coloque uma folha branca atrás da bula, ligue a luz e congele antes de ouvir.';
 
       state.lastText = finalText;
       openReader(finalText);
@@ -558,6 +571,7 @@
       speak(errMsg);
     } finally {
       state.isReading = false;
+      if (els.app) els.app.classList.remove('is-reading');
       if (els.btnLer) els.btnLer.disabled = false;
       updateZoomUI();
     }
