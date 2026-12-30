@@ -378,6 +378,15 @@
     renderSentence();
     renderRoutine();
     bindEvents();
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker
+                .register('/vozcalma/sw.js', { scope: '/vozcalma/' })
+                .catch(() => {
+               // Falha silenciosa em ambientes locais sem HTTPS
+            });
+         });
+     }
   }
 
   init();
