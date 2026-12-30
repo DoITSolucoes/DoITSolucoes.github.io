@@ -19,6 +19,7 @@
     statusBadge: document.getElementById('status-badge'),
     welcome: document.getElementById('welcome'),
     btnIniciar: document.getElementById('btn-iniciar'),
+    btnInstalar: document.getElementById('btn-instalar'),
     btnAjuda: document.getElementById('btn-ajuda'),
     readerOverlay: document.getElementById('reader-overlay'),
     readerText: document.getElementById('reader-text'),
@@ -46,11 +47,16 @@
     isReading: false,
     torchOn: false,
     slowSpeech: true,
-    lastText: ''
+    lastText: '',
+    deferredInstallPrompt: null
   };
 
   function supportsSpeech() {
-    return typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
+    return (
+      typeof window !== 'undefined' &&
+      'speechSynthesis' in window &&
+      typeof SpeechSynthesisUtterance !== 'undefined'
+    );
   }
 
   function pickPortugueseVoice() {
@@ -84,6 +90,7 @@
   }
 
   function setStatus(text, mode = 'default') {
+    if (!els.statusBadge) return;
     els.statusBadge.textContent = text;
     els.statusBadge.classList.toggle('is-busy', mode === 'busy');
     els.statusBadge.classList.toggle('is-frozen', mode === 'frozen');
@@ -91,7 +98,9 @@
 
   function updateZoomUI() {
     document.documentElement.style.setProperty('--zoom-scale', String(state.zoom));
-    const label = state.isFrozen ? `CONGELADO · ${state.zoom.toFixed(1)}x` : `ZOOM ${state.zoom.toFixed(1)}x`;
+    const label = state.isFrozen
+      ? `CONGELADO · ${state.zoom.toFixed(1)}x`
+      : `ZOOM ${state.zoom.toFixed(1)}x`;
     setStatus(label, state.isFrozen ? 'frozen' : 'default');
   }
 
@@ -117,27 +126,28 @@
   function cycleContrast() {
     state.contrastIndex = (state.contrastIndex + 1) % CONTRAST_MODES.length;
     const mode = CONTRAST_MODES[state.contrastIndex];
-    els.app.dataset.contrast = mode.id;
-    els.labelContraste.textContent = mode.label;
+    if (els.app) els.app.dataset.contrast = mode.id;
+    if (els.labelContraste) els.labelContraste.textContent = mode.label;
     speak(mode.spoken);
   }
 
   function drawCroppedFrameToCanvas() {
     const video = els.video;
     const canvas = els.canvas;
+    if (!video || !canvas) return false;
+
     const vw = video.videoWidth;
     const vh = video.videoHeight;
     if (!vw || !vh) return false;
 
-    // Recorta a área central correspondente ao zoom visual para melhorar a precisão do OCR
+    // Recorta a área central correspondente ao zoom mantendo a proporção real
     const cropRatio = 1 / state.zoom;
     const sw = Math.max(1, Math.round(vw * cropRatio));
     const sh = Math.max(1, Math.round(vh * cropRatio));
     const sx = Math.round((vw - sw) / 2);
     const sy = Math.round((vh - sh) / 2);
 
-    // Limita largura máxima para manter desempenho em celulares modestos
-    const targetWidth = Math.min(1600, sw);
+    const targetWidth = Math.min(1400, sw);
     const scale = targetWidth / sw;
     canvas.width = targetWidth;
     canvas.height = Math.max(1, Math.round(sh * scale));
@@ -145,15 +155,13 @@
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
     if (!ctx) return false;
 
-    if (state.contrastIndex === 1) {
-      ctx.filter = 'grayscale(100%) contrast(190%)';
-    } else if (state.contrastIndex === 3) {
-      ctx.filter = 'invert(100%) contrast(125%)';
-    } else {
-      ctx.filter = 'none';
-    }
+    ctx.filter =
+      state.contrastIndex === 3
+        ? 'invert(100%) grayscale(100%) contrast(185%)'
+        : 'grayscale(100%) contrast(185%) brightness(108%)';
 
     ctx.drawImage(video, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+    ctx.filter = 'none';
     return true;
   }
 
@@ -170,18 +178,18 @@
         return;
       }
       state.isFrozen = true;
-      els.canvas.hidden = false;
-      els.video.hidden = true;
-      els.btnCongelar.setAttribute('aria-pressed', 'true');
-      els.labelCongelar.textContent = 'Soltar';
+      if (els.canvas) els.canvas.hidden = false;
+      if (els.video) els.video.hidden = true;
+      if (els.btnCongelar) els.btnCongelar.setAttribute('aria-pressed', 'true');
+      if (els.labelCongelar) els.labelCongelar.textContent = 'Soltar';
       updateZoomUI();
       speak('Imagem congelada.');
     } else {
       state.isFrozen = false;
-      els.canvas.hidden = true;
-      els.video.hidden = false;
-      els.btnCongelar.setAttribute('aria-pressed', 'false');
-      els.labelCongelar.textContent = 'Congelar';
+      if (els.canvas) els.canvas.hidden = true;
+      if (els.video) els.video.hidden = false;
+      if (els.btnCongelar) els.btnCongelar.setAttribute('aria-pressed', 'false');
+      if (els.labelCongelar) els.labelCongelar.textContent = 'Congelar';
       updateZoomUI();
       speak('Câmera liberada.');
     }
@@ -203,16 +211,44 @@
     try {
       await state.track.applyConstraints({ advanced: [{ torch: nextState }] });
       state.torchOn = nextState;
-      els.btnLanterna.setAttribute('aria-pressed', String(nextState));
-      els.labelLanterna.textContent = nextState ? 'Apagar' : 'Luz';
+      if (els.btnLanterna) els.btnLanterna.setAttribute('aria-pressed', String(nextState));
+      if (els.labelLanterna) els.labelLanterna.textContent = nextState ? 'Apagar' : 'Luz';
       speak(nextState ? 'Lanterna ligada.' : 'Lanterna desligada.');
     } catch (_) {
       speak('Não foi possível alterar a lanterna.');
     }
   }
 
-  function cleanOcrText(raw) {
-    return (raw || '')
+  function extractOrderedLines(ocrData) {
+    const lines = Array.isArray(ocrData?.lines) ? ocrData.lines : [];
+
+    if (lines.length > 0) {
+      const sorted = [...lines]
+        .map((line) => ({
+          text: (line.text || '').replace(/\s+/g, ' ').trim(),
+          y0: line.bbox?.y0 ?? 0,
+          h: Math.max(1, (line.bbox?.y1 ?? 0) - (line.bbox?.y0 ?? 0))
+        }))
+        .filter((l) => l.text.length > 0)
+        .sort((a, b) => a.y0 - b.y0);
+
+      const rows = [];
+      for (const item of sorted) {
+        const prev = rows[rows.length - 1];
+        const tolerance = Math.min(prev?.h ?? item.h, item.h) * 0.45;
+        if (prev && Math.abs(item.y0 - prev.y0) <= tolerance) {
+          prev.parts.push(item.text);
+          prev.y0 = Math.min(prev.y0, item.y0);
+          prev.h = Math.max(prev.h, item.h);
+        } else {
+          rows.push({ parts: [item.text], y0: item.y0, h: item.h });
+        }
+      }
+
+      return rows.map((r) => r.parts.join('  —  ')).join('\n');
+    }
+
+    return (ocrData?.text || '')
       .replace(/[|]/g, 'I')
       .replace(/\n{3,}/g, '\n\n')
       .replace(/[ \t]{2,}/g, ' ')
@@ -243,12 +279,14 @@
     }
 
     state.isReading = true;
-    els.btnLer.disabled = true;
+    if (els.btnLer) els.btnLer.disabled = true;
     setStatus('LENDO...', 'busy');
     speak('Aguarde, estou lendo o texto.');
 
     try {
       const result = await window.Tesseract.recognize(els.canvas, 'por', {
+        tessedit_pageseg_mode: '6',
+        preserve_interword_spaces: '1',
         logger: (m) => {
           if (m && m.status === 'recognizing text' && typeof m.progress === 'number') {
             const pct = Math.round(m.progress * 100);
@@ -257,8 +295,10 @@
         }
       });
 
-      const cleaned = cleanOcrText(result?.data?.text);
-      const finalText = cleaned || 'Não consegui identificar letras nítidas. Aproxime a câmera, ligue a luz ou congele a imagem e tente de novo.';
+      const cleaned = extractOrderedLines(result?.data);
+      const finalText =
+        cleaned ||
+        'Não consegui identificar letras nítidas. Aproxime a câmera, ligue a luz ou congele a imagem e tente de novo.';
 
       state.lastText = finalText;
       openReader(finalText);
@@ -269,27 +309,30 @@
       speak(errMsg);
     } finally {
       state.isReading = false;
-      els.btnLer.disabled = false;
+      if (els.btnLer) els.btnLer.disabled = false;
       updateZoomUI();
     }
   }
 
   function openReader(text) {
+    if (!els.readerText || !els.readerOverlay) return;
     els.readerText.textContent = text;
     els.readerOverlay.hidden = false;
-    els.btnFecharLeitor.focus();
+    if (els.btnFecharLeitor) els.btnFecharLeitor.focus();
   }
 
   function closeReader() {
     stopSpeech();
-    els.readerOverlay.hidden = true;
-    els.btnLer.focus();
+    if (els.readerOverlay) els.readerOverlay.hidden = true;
+    if (els.btnLer) els.btnLer.focus();
   }
 
   function toggleSpeed() {
     state.slowSpeech = !state.slowSpeech;
-    els.btnVelocidade.classList.toggle('is-active', state.slowSpeech);
-    els.btnVelocidade.textContent = state.slowSpeech ? '🐢 Devagar' : '⚡ Normal';
+    if (els.btnVelocidade) {
+      els.btnVelocidade.classList.toggle('is-active', state.slowSpeech);
+      els.btnVelocidade.textContent = state.slowSpeech ? '🐢 Devagar' : '⚡ Normal';
+    }
     if (state.lastText) {
       speak(state.lastText);
     } else {
@@ -303,8 +346,8 @@
       state.stream = null;
       state.track = null;
       state.torchOn = false;
-      els.btnLanterna.setAttribute('aria-pressed', 'false');
-      els.labelLanterna.textContent = 'Luz';
+      if (els.btnLanterna) els.btnLanterna.setAttribute('aria-pressed', 'false');
+      if (els.labelLanterna) els.labelLanterna.textContent = 'Luz';
     }
   }
 
@@ -351,7 +394,8 @@
 
     if (!stream) {
       setStatus('PERMISSÃO NEGADA', 'default');
-      const msg = 'Não foi possível abrir a câmera. Verifique se a permissão foi permitida nas configurações do celular.';
+      const msg =
+        'Não foi possível abrir a câmera. Verifique se a permissão foi permitida nas configurações do celular.';
       speak(msg);
       alert(msg);
       return;
@@ -360,15 +404,18 @@
     state.stream = stream;
     state.track = stream.getVideoTracks()[0] || null;
     state.isFrozen = false;
-    els.canvas.hidden = true;
-    els.video.hidden = false;
-    els.btnCongelar.setAttribute('aria-pressed', 'false');
-    els.labelCongelar.textContent = 'Congelar';
 
-    els.video.srcObject = stream;
-    await els.video.play().catch(() => {});
+    if (els.canvas) els.canvas.hidden = true;
+    if (els.video) {
+      els.video.hidden = false;
+      els.video.srcObject = stream;
+      await els.video.play().catch(() => {});
+    }
 
-    els.welcome.hidden = true;
+    if (els.btnCongelar) els.btnCongelar.setAttribute('aria-pressed', 'false');
+    if (els.labelCongelar) els.labelCongelar.textContent = 'Congelar';
+    if (els.welcome) els.welcome.hidden = true;
+
     updateZoomUI();
     speak('Câmera pronta. Use Mais e Menor para ampliar, ou Ouvir para ler em voz alta.');
   }
@@ -380,57 +427,58 @@
     speak(helpText);
   }
 
-  let deferredInstallPrompt = null;
-const btnInstalar = document.getElementById('btn-instalar');
+  function setupPwaInstall() {
+    window.addEventListener('beforeinstallprompt', (event) => {
+      event.preventDefault();
+      state.deferredInstallPrompt = event;
+      if (els.btnInstalar) els.btnInstalar.hidden = false;
+    });
 
-window.addEventListener('beforeinstallprompt', (event) => {
-  event.preventDefault();
-  deferredInstallPrompt = event;
-  if (btnInstalar) btnInstalar.hidden = false;
-});
-
-if (btnInstalar) {
-  btnInstalar.addEventListener('click', async () => {
-    if (!deferredInstallPrompt) return;
-    deferredInstallPrompt.prompt();
-    const { outcome } = await deferredInstallPrompt.userChoice;
-    deferredInstallPrompt = null;
-    btnInstalar.hidden = true;
-    if (outcome === 'accepted') {
-      speak('Aplicativo instalado na tela inicial.');
+    if (els.btnInstalar) {
+      els.btnInstalar.addEventListener('click', async () => {
+        if (!state.deferredInstallPrompt) return;
+        state.deferredInstallPrompt.prompt();
+        const { outcome } = await state.deferredInstallPrompt.userChoice;
+        state.deferredInstallPrompt = null;
+        els.btnInstalar.hidden = true;
+        if (outcome === 'accepted') {
+          speak('Aplicativo instalado na tela inicial.');
+        }
+      });
     }
-  });
-}
 
-window.addEventListener('appinstalled', () => {
-  deferredInstallPrompt = null;
-  if (btnInstalar) btnInstalar.hidden = true;
-});
+    window.addEventListener('appinstalled', () => {
+      state.deferredInstallPrompt = null;
+      if (els.btnInstalar) els.btnInstalar.hidden = true;
+    });
 
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/lepramim/sw.js').catch(() => {});
-  });
-}
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/lepramim/sw.js').catch(() => {});
+      });
+    }
+  }
 
   function bindEvents() {
-    els.btnIniciar.addEventListener('click', startCamera);
-    els.btnAjuda.addEventListener('click', announceHelp);
+    if (els.btnIniciar) els.btnIniciar.addEventListener('click', startCamera);
+    if (els.btnAjuda) els.btnAjuda.addEventListener('click', announceHelp);
 
-    els.btnZoomMais.addEventListener('click', () => setZoom(state.zoom + ZOOM_STEP));
-    els.btnZoomMenos.addEventListener('click', () => setZoom(state.zoom - ZOOM_STEP));
+    if (els.btnZoomMais) els.btnZoomMais.addEventListener('click', () => setZoom(state.zoom + ZOOM_STEP));
+    if (els.btnZoomMenos) els.btnZoomMenos.addEventListener('click', () => setZoom(state.zoom - ZOOM_STEP));
 
-    els.btnCongelar.addEventListener('click', toggleFreeze);
-    els.btnContraste.addEventListener('click', cycleContrast);
-    els.btnLanterna.addEventListener('click', toggleTorch);
-    els.btnLer.addEventListener('click', readTextAloud);
+    if (els.btnCongelar) els.btnCongelar.addEventListener('click', toggleFreeze);
+    if (els.btnContraste) els.btnContraste.addEventListener('click', cycleContrast);
+    if (els.btnLanterna) els.btnLanterna.addEventListener('click', toggleTorch);
+    if (els.btnLer) els.btnLer.addEventListener('click', readTextAloud);
 
-    els.btnFecharLeitor.addEventListener('click', closeReader);
-    els.btnRepetirVoz.addEventListener('click', () => {
-      if (state.lastText) speak(state.lastText);
-    });
-    els.btnPararVoz.addEventListener('click', stopSpeech);
-    els.btnVelocidade.addEventListener('click', toggleSpeed);
+    if (els.btnFecharLeitor) els.btnFecharLeitor.addEventListener('click', closeReader);
+    if (els.btnRepetirVoz) {
+      els.btnRepetirVoz.addEventListener('click', () => {
+        if (state.lastText) speak(state.lastText);
+      });
+    }
+    if (els.btnPararVoz) els.btnPararVoz.addEventListener('click', stopSpeech);
+    if (els.btnVelocidade) els.btnVelocidade.addEventListener('click', toggleSpeed);
 
     if (supportsSpeech() && typeof window.speechSynthesis.addEventListener === 'function') {
       window.speechSynthesis.addEventListener('voiceschanged', pickPortugueseVoice);
@@ -448,8 +496,9 @@ if ('serviceWorker' in navigator) {
     });
   }
 
-  els.app.dataset.contrast = CONTRAST_MODES[0].id;
-  els.btnVelocidade.classList.toggle('is-active', state.slowSpeech);
+  if (els.app) els.app.dataset.contrast = CONTRAST_MODES[0].id;
+  if (els.btnVelocidade) els.btnVelocidade.classList.toggle('is-active', state.slowSpeech);
   updateZoomUI();
+  setupPwaInstall();
   bindEvents();
 })();
