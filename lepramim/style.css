@@ -479,11 +479,35 @@ body {
 
 /* Rodapé */
 .footer {
-  padding: 6px 14px calc(8px + var(--safe-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 14px calc(10px + var(--safe-bottom));
   background: var(--bg-app);
   text-align: center;
   color: var(--text-muted);
   border-top: 1px solid #181818;
+}
+
+.footer-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.footer-nav a {
+  color: var(--accent-gold);
+  text-decoration: none;
+  padding: 4px 6px;
+  border-radius: 6px;
+}
+
+.footer-nav a:hover,
+.footer-nav a:focus-visible {
+  text-decoration: underline;
 }
 
 .footer small {
