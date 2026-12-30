@@ -684,3 +684,54 @@ body {
     margin-top: 12px;
   }
 }
+
+/* Tela Home (neutra) */
+.brand-btn {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+  color: inherit;
+}
+
+.home-shortcuts {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.home-tile {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  cursor: pointer;
+  color: var(--text);
+  transition: border-color 0.15s ease, transform 0.08s ease;
+}
+
+.home-tile:hover { border-color: var(--gold); }
+.home-tile:active { transform: scale(0.98); }
+.tile-icon { font-size: 1.4rem; margin-bottom: 4px; }
+.home-tile strong { font-size: 0.98rem; }
+.home-tile small { color: var(--muted); font-size: 0.8rem; }
+
+.home-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.home-summary strong {
+  display: block;
+  font-size: 1.3rem;
+  color: var(--gold);
+}
