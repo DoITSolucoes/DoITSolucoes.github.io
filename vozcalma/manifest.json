@@ -1,0 +1,65 @@
+{
+  "name": "VozCalma — Comunicação Alternativa e Rotina Visual",
+  "short_name": "VozCalma",
+  "description": "Ferramenta gratuita, offline e sem anúncios de Comunicação Aumentativa e Alternativa (CAA), rotina visual e regulação sensorial (Modo Calma) para apoio a pessoas no espectro autista.",
+  "id": "/vozcalma/",
+  "scope": "/vozcalma/",
+  "start_url": "/vozcalma/?source=pwa",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "dir": "ltr",
+  "lang": "pt-BR",
+  "background_color": "#f4f6f9",
+  "theme_color": "#1e293b",
+  "categories": ["education", "health", "accessibility", "lifestyle"],
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Prancha CAA",
+      "short_name": "CAA",
+      "description": "Abrir direto a grade de cartões de comunicação com voz nativa",
+      "url": "/vozcalma/#painel-caa",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Rotina Visual",
+      "short_name": "Rotina",
+      "description": "Abrir a lista de tarefas diárias da rotina visual",
+      "url": "/vozcalma/#painel-rotina",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
+}
