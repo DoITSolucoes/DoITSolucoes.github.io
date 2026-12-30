@@ -51,4 +51,10 @@
     <priority>0.5</priority>
   </url>
 
+    <url>
+    <loc>https://doitsolucoes.github.io/vozcalma/proposito.html</loc>
+    <lastmod>2026-12-30</lastmod>
+    <priority>0.5</priority>
+  </url>
+
 </urlset>
