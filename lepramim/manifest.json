@@ -1,0 +1,26 @@
+{
+  "name": "Lê Pra Mim — Lupa com Voz",
+  "short_name": "Lê Pra Mim",
+  "description": "Lupa digital gratuita com leitura em voz alta e alto contraste para idosos e pessoas com baixa visão.",
+  "start_url": "/lepramim/",
+  "scope": "/lepramim/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "lang": "pt-BR",
+  "dir": "ltr",
+  "categories": [
+    "utilities",
+    "accessibility",
+    "productivity"
+  ],
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
