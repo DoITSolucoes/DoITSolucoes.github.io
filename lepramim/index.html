@@ -96,9 +96,6 @@
   </script>
 </head>
 <body>
-  <button type="button" id="btn-instalar" class="btn-action-dark" hidden>
-  📲 Instalar no Celular
-</button>
   <!-- Link rápido para leitores de tela -->
   <a href="#controles" class="skip-link">Ir para os botões de controle</a>
 
@@ -203,4 +200,55 @@
 
         <button type="button" id="btn-ler" class="ctrl-btn ctrl-main" aria-label="Ler o texto em voz alta">
           <span class="ctrl-emoji" aria-hidden="true">🔊</span>
-          <span class="ctrl-
+          <span class="ctrl-label">Ouvir</span>
+        </button>
+
+        <button type="button" id="btn-zoom-mais" class="ctrl-btn ctrl-sm" aria-label="Aumentar zoom">
+          <span class="ctrl-emoji" aria-hidden="true">+</span>
+          <span class="ctrl-label">Maior</span>
+        </button>
+      </div>
+
+      <div class="controls-row controls-tools">
+        <button type="button" id="btn-congelar" class="ctrl-btn ctrl-tool" aria-pressed="false" aria-label="Congelar imagem">
+          <span class="ctrl-emoji" aria-hidden="true">⏸</span>
+          <span class="ctrl-label" id="label-congelar">Congelar</span>
+        </button>
+
+        <button type="button" id="btn-contraste" class="ctrl-btn ctrl-tool" aria-label="Mudar cor e contraste">
+          <span class="ctrl-emoji" aria-hidden="true">◑</span>
+          <span class="ctrl-label" id="label-contraste">Cor</span>
+        </button>
+
+        <button type="button" id="btn-lanterna" class="ctrl-btn ctrl-tool" aria-pressed="false" aria-label="Ligar ou desligar lanterna">
+          <span class="ctrl-emoji" aria-hidden="true">🔦</span>
+          <span class="ctrl-label" id="label-lanterna">Luz</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Rodapé discreto (SEO + crédito) -->
+        <!-- Rodapé (SEO + navegação interna + crédito) -->
+    <footer class="footer" role="contentinfo">
+      <nav class="footer-nav" aria-label="Links institucionais">
+        <a href="sobre.html">Sobre</a>
+        <span aria-hidden="true">·</span>
+        <a href="proposito.html">Nosso Propósito</a>
+      </nav>
+      <small>Gratuito e privado · Nenhuma foto sai do seu celular · Do I.T - Soluções em Software</small>
+    </footer>
+  </div>
+
+  <!-- Aviso caso JavaScript esteja desativado -->
+  <noscript>
+    <div style="background:#000;color:#FFD700;padding:24px;font-family:sans-serif;font-size:20px;text-align:center;">
+      <strong>Lê Pra Mim</strong> precisa que o JavaScript esteja ativado no navegador para abrir a câmera e ler textos em voz alta.
+    </div>
+  </noscript>
+
+  <!-- Tesseract.js (OCR no navegador, carregado sem bloquear a renderização) -->
+  <script defer src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <!-- Lógica Principal -->
+  <script defer src="app.js"></script>
+</body>
+</html>
