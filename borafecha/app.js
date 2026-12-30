@@ -102,11 +102,11 @@ function saveOrcamento() {
 }
 
 /* --------------------------------------------------------------------------
-   Navegação Single Page (Tabs + Hash)
+   Navegação Single Page (Tabs + Hash, abertura padrão em #home)
    -------------------------------------------------------------------------- */
 function setActiveTab(tabName, updateHash = true) {
-  const validTabs = ["orcamento", "preco", "caixa", "pix"];
-  const target = validTabs.includes(tabName) ? tabName : "orcamento";
+  const validTabs = ["home", "orcamento", "preco", "caixa", "pix"];
+  const target = validTabs.includes(tabName) ? tabName : "home";
 
   $$(".nav-btn").forEach((btn) => {
     const active = btn.dataset.tab === target;
@@ -119,6 +119,10 @@ function setActiveTab(tabName, updateHash = true) {
     panel.classList.toggle("active", active);
     panel.hidden = !active;
   });
+
+  if (target === "home") {
+    syncHome();
+  }
 
   if (target === "pix") {
     $("#pix-aviso").hidden = Boolean(state.settings.pix.trim());
@@ -139,7 +143,41 @@ function initNav() {
   });
 
   const initialHash = location.hash.replace("#", "");
-  setActiveTab(initialHash || "orcamento", false);
+  setActiveTab(initialHash || "home", !initialHash);
+}
+
+/* --------------------------------------------------------------------------
+   Tela Home (neutra / hub)
+   -------------------------------------------------------------------------- */
+function syncHome() {
+  const nomeEl = $("#home-nome-empresa");
+  const saldoEl = $("#home-saldo");
+
+  if (nomeEl) {
+    nomeEl.textContent = state.settings.nome || "MEI";
+  }
+
+  if (saldoEl) {
+    let entradas = 0;
+    let saidas = 0;
+    state.caixa.forEach((tx) => {
+      const val = Number(tx.valor) || 0;
+      if (tx.tipo === "entrada") entradas += val;
+      else saidas += val;
+    });
+    saldoEl.textContent = fmtBRL(entradas - saidas);
+  }
+}
+
+function initHome() {
+  $("#btn-go-home")?.addEventListener("click", () => setActiveTab("home"));
+  $("#home-btn-settings")?.addEventListener("click", () => $("#btn-open-settings")?.click());
+
+  $$(".home-tile[data-goto]").forEach((btn) => {
+    btn.addEventListener("click", () => setActiveTab(btn.dataset.goto));
+  });
+
+  syncHome();
 }
 
 /* --------------------------------------------------------------------------
@@ -177,6 +215,7 @@ function initSettingsModal() {
       pix: $("#cfg-pix").value.trim()
     };
     saveSettings();
+    syncHome();
     $("#pix-aviso").hidden = Boolean(state.settings.pix);
     modal.close?.();
     modal.removeAttribute("open");
@@ -448,6 +487,7 @@ function renderCaixa() {
   const lista = $("#cx-lista");
   if (!state.caixa.length) {
     lista.innerHTML = `<li class="tx-empty">Nenhum lançamento ainda.</li>`;
+    syncHome();
     return;
   }
 
@@ -477,6 +517,8 @@ function renderCaixa() {
       });
       lista.appendChild(li);
     });
+
+  syncHome();
 }
 
 function initCaixa() {
@@ -1087,6 +1129,7 @@ function initBackup() {
           state.orcamento = { ...state.orcamento, ...data.orcamento };
           saveOrcamento();
         }
+        syncHome();
         renderOrcamento();
         renderCaixa();
         showToast("Backup restaurado!");
@@ -1113,6 +1156,7 @@ function initSW() {
 /* Boot */
 loadState();
 initNav();
+initHome();
 initSettingsModal();
 initOrcamento();
 initPreco();
