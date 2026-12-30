@@ -380,6 +380,39 @@
     speak(helpText);
   }
 
+  let deferredInstallPrompt = null;
+const btnInstalar = document.getElementById('btn-instalar');
+
+window.addEventListener('beforeinstallprompt', (event) => {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+  if (btnInstalar) btnInstalar.hidden = false;
+});
+
+if (btnInstalar) {
+  btnInstalar.addEventListener('click', async () => {
+    if (!deferredInstallPrompt) return;
+    deferredInstallPrompt.prompt();
+    const { outcome } = await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    btnInstalar.hidden = true;
+    if (outcome === 'accepted') {
+      speak('Aplicativo instalado na tela inicial.');
+    }
+  });
+}
+
+window.addEventListener('appinstalled', () => {
+  deferredInstallPrompt = null;
+  if (btnInstalar) btnInstalar.hidden = true;
+});
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/lepramim/sw.js').catch(() => {});
+  });
+}
+
   function bindEvents() {
     els.btnIniciar.addEventListener('click', startCamera);
     els.btnAjuda.addEventListener('click', announceHelp);
