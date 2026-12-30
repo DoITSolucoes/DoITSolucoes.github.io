@@ -6,31 +6,88 @@
 (() => {
   'use strict';
 
-  const STORAGE_KEYS = {
-    cards: 'vozcalma_cards_v1',
-    routine: 'vozcalma_routine_v1'
-  };
+    const STORAGE_KEYS = {
+        cards: 'vozcalma_cards_v2',
+        routine: 'vozcalma_routine_v2'
+    };
 
-  const DEFAULT_CARDS = [
+    const DEFAULT_CARDS = [
+    // Necessidades (12)
     { id: 'c1', label: 'Água', emoji: '💧', category: 'necessidades' },
     { id: 'c2', label: 'Banheiro', emoji: '🚻', category: 'necessidades' },
     { id: 'c3', label: 'Fome', emoji: '🍽️', category: 'necessidades' },
     { id: 'c4', label: 'Dor', emoji: '🩹', category: 'necessidades' },
+    { id: 'c13', label: 'Lanche', emoji: '🍎', category: 'necessidades' },
+    { id: 'c14', label: 'Suco', emoji: '🧃', category: 'necessidades' },
+    { id: 'c15', label: 'Remédio', emoji: '💊', category: 'necessidades' },
+    { id: 'c16', label: 'Frio', emoji: '🥶', category: 'necessidades' },
+    { id: 'c17', label: 'Calor', emoji: '🥵', category: 'necessidades' },
+    { id: 'c18', label: 'Sono', emoji: '🥱', category: 'necessidades' },
+    { id: 'c19', label: 'Limpar', emoji: '🧻', category: 'necessidades' },
+    { id: 'c20', label: 'Casa', emoji: '🏠', category: 'necessidades' },
+
+    // Emoções (11)
     { id: 'c5', label: 'Feliz', emoji: '😊', category: 'emocoes' },
     { id: 'c6', label: 'Ansioso', emoji: '😟', category: 'emocoes' },
     { id: 'c7', label: 'Cansado', emoji: '😴', category: 'emocoes' },
+    { id: 'c21', label: 'Triste', emoji: '😢', category: 'emocoes' },
+    { id: 'c22', label: 'Bravo', emoji: '😠', category: 'emocoes' },
+    { id: 'c23', label: 'Com medo', emoji: '😨', category: 'emocoes' },
+    { id: 'c24', label: 'Calmo', emoji: '😌', category: 'emocoes' },
+    { id: 'c25', label: 'Confuso', emoji: '😕', category: 'emocoes' },
+    { id: 'c26', label: 'Frustrado', emoji: '😫', category: 'emocoes' },
+    { id: 'c27', label: 'Animado', emoji: '🤩', category: 'emocoes' },
+    { id: 'c28', label: 'Saudade', emoji: '💙', category: 'emocoes' },
+
+    // Ações (11)
     { id: 'c8', label: 'Ajuda', emoji: '🙋', category: 'acoes' },
     { id: 'c9', label: 'Esperar', emoji: '⏳', category: 'acoes' },
     { id: 'c10', label: 'Terminar', emoji: '✅', category: 'acoes' },
+    { id: 'c29', label: 'Sim', emoji: '👍', category: 'acoes' },
+    { id: 'c30', label: 'Não', emoji: '👎', category: 'acoes' },
+    { id: 'c31', label: 'Mais', emoji: '➕', category: 'acoes' },
+    { id: 'c32', label: 'Parar', emoji: '✋', category: 'acoes' },
+    { id: 'c33', label: 'Ir embora', emoji: '🚶', category: 'acoes' },
+    { id: 'c34', label: 'Brincar', emoji: '🧩', category: 'acoes' },
+    { id: 'c35', label: 'Conversar', emoji: '💬', category: 'acoes' },
+    { id: 'c36', label: 'Mostrar', emoji: '👉', category: 'acoes' },
+
+    // Sensorial (10)
     { id: 'c11', label: 'Alto demais', emoji: '🔇', category: 'sensorial' },
-    { id: 'c12', label: 'Pausa', emoji: '🌿', category: 'sensorial' }
+    { id: 'c12', label: 'Pausa', emoji: '🌿', category: 'sensorial' },
+    { id: 'c37', label: 'Luz forte', emoji: '😎', category: 'sensorial' },
+    { id: 'c38', label: 'Não me toque', emoji: '🚫', category: 'sensorial' },
+    { id: 'c39', label: 'Abraço', emoji: '🤗', category: 'sensorial' },
+    { id: 'c40', label: 'Fone', emoji: '🎧', category: 'sensorial' },
+    { id: 'c41', label: 'Cheiro forte', emoji: '👃', category: 'sensorial' },
+    { id: 'c42', label: 'Roupa incomoda', emoji: '👕', category: 'sensorial' },
+    { id: 'c43', label: 'Muito perto', emoji: '↔️', category: 'sensorial' },
+    { id: 'c44', label: 'Quero silêncio', emoji: '🤫', category: 'sensorial' }
   ];
 
-  const DEFAULT_ROUTINE = [
+    const DEFAULT_ROUTINE = [
+    // Manhã
     { id: 'r1', label: 'Acordar e tomar café', emoji: '☀️', done: false },
     { id: 'r2', label: 'Escovar os dentes', emoji: '🪥', done: false },
-    { id: 'r3', label: 'Atividade / Escola', emoji: '📚', done: false },
-    { id: 'r4', label: 'Almoço e descanso', emoji: '🍲', done: false }
+    { id: 'r3', label: 'Trocar de roupa', emoji: '👕', done: false },
+    { id: 'r4', label: 'Separar mochila e fone', emoji: '🎒', done: false },
+
+    // Escola / Atividades
+    { id: 'r5', label: 'Atividade / Escola', emoji: '📚', done: false },
+    { id: 'r6', label: 'Lanche e água', emoji: '🍎', done: false },
+    { id: 'r7', label: 'Pausa sensorial', emoji: '🌿', done: false },
+
+    // Tarde
+    { id: 'r8', label: 'Almoço e descanso', emoji: '🍲', done: false },
+    { id: 'r9', label: 'Lição ou terapia', emoji: '🧩', done: false },
+    { id: 'r10', label: 'Brincar livre', emoji: '🧸', done: false },
+
+    // Noite
+    { id: 'r11', label: 'Jantar', emoji: '🥗', done: false },
+    { id: 'r12', label: 'Banho', emoji: '🚿', done: false },
+    { id: 'r13', label: 'Pijama e escovar os dentes', emoji: '🌙', done: false },
+    { id: 'r14', label: 'História ou Modo Calma', emoji: '📖', done: false },
+    { id: 'r15', label: 'Dormir', emoji: '😴', done: false }
   ];
 
   // Estado da aplicação
