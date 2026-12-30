@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Ícone Lê Pra Mim">
+  <rect width="512" height="512" rx="112" fill="#000000" />
+  <rect x="18" y="18" width="476" height="476" rx="96" fill="none" stroke="#ffd400" stroke-width="12" opacity="0.55" />
+
+  <!-- Lupa -->
+  <circle cx="222" cy="222" r="108" fill="#111111" stroke="#ffd400" stroke-width="34" />
+  <line x1="302" y1="302" x2="416" y2="416" stroke="#ffd400" stroke-width="44" stroke-linecap="round" />
+
+  <!-- Ondas de voz dentro/ao lado da lente -->
+  <path d="M188 192h26l44-34v128l-44-34h-26z" fill="#ffd400" />
+  <path d="M278 188c14 10 22 22 22 34s-8 24-22 34" fill="none" stroke="#ffffff" stroke-width="14" stroke-linecap="round" />
+</svg>
