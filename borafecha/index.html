@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+
+  <!-- SEO Principal -->
+  <title>BoraFecha — Orçamento, Preço, Caixa e Pix Grátis para MEI e Autônomos</title>
+  <meta name="description" content="Ferramenta gratuita e 100% online para MEIs e trabalhadores autônomos. Crie orçamentos em PDF e WhatsApp, calcule preço de venda com lucro real, controle seu caixa e gere QR Code Pix sem cadastro.">
+  <meta name="keywords" content="MEI, autônomo, gerador de orçamento grátis, recibo PDF, calculadora de preço de venda, markup, controle de caixa MEI, gerador Pix copia e cola, QR Code Pix, limite MEI, BoraFecha">
+  <meta name="author" content="Do I.T - Soluções em Software">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+  <link rel="canonical" href="https://doitsolucoes.github.io/borafecha/">
+
+  <!-- Tema / PWA / Mobile -->
+  <meta name="theme-color" content="#0d0d0f">
+  <meta name="color-scheme" content="dark">
+  <meta name="application-name" content="BoraFecha">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="BoraFecha">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="manifest" href="/borafecha/manifest.json">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230d0d0f'/%3E%3Cpath d='M18 33l9 9 19-20' stroke='%23d4af37' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+
+  <!-- Open Graph (WhatsApp, Facebook, LinkedIn) -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:site_name" content="BoraFecha">
+  <meta property="og:title" content="BoraFecha — Ferramentas Rápidas para MEI e Autônomos">
+  <meta property="og:description" content="Orçamento em PDF/WhatsApp, calculadora de preço real, controle de caixa e Pix Copia e Cola. Grátis, sem login e funciona offline.">
+  <meta property="og:url" content="https://doitsolucoes.github.io/borafecha/">
+  <meta property="og:image" content="https://doitsolucoes.github.io/borafecha/og-image.png">
+  <meta property="og:image:alt" content="BoraFecha — Central gratuita de ferramentas para MEI e autônomos">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="BoraFecha — Orçamento, Preço, Caixa e Pix para MEI">
+  <meta name="twitter:description" content="Resolva orçamentos, precificação, caixa e cobrança Pix em segundos direto pelo celular. Sem cadastro.">
+  <meta name="twitter:image" content="https://doitsolucoes.github.io/borafecha/og-image.png">
+
+  <!-- Dados Estruturados Schema.org (Rich Results no Google) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "BoraFecha",
+    "alternateName": "BoraFecha MEI",
+    "url": "https://doitsolucoes.github.io/borafecha/",
+    "description": "Aplicativo web gratuito e sem cadastro para MEIs e trabalhadores autônomos: gerador de orçamento em PDF e WhatsApp, calculadora de preço de venda, controle de caixa simplificado e gerador de Pix Copia e Cola.",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "All",
+    "inLanguage": "pt-BR",
+    "isAccessibleForFree": true,
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "BRL"
+    },
+    "creator": {
+      "@type": "Organization",
+      "name": "Do I.T - Soluções em Software",
+      "url": "https://doitsolucoes.github.io/"
+    }
+  }
+  </script>
+
+  <!-- Estilos -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Pular para o conteúdo principal</a>
+
+  <!-- Cabeçalho fixo compacto -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">✓</span>
+        <div>
+          <h1 class="brand-name">BoraFecha</h1>
+          <p class="brand-sub">Ferramentas do MEI</p>
+        </div>
+      </div>
+
+      <button type="button" id="btn-open-settings" class="btn-icon" aria-label="Abrir configurações da empresa" title="Meus dados e Pix">
+        <span aria-hidden="true">⚙</span>
+        <span class="btn-icon-label">Meus Dados</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Conteúdo Principal (SPA) -->
+  <main id="main-content" class="app-main">
+
+    <!-- ABA 1: ORÇAMENTO -->
+    <section id="tab-orcamento" class="tab-panel active" role="tabpanel" aria-labelledby="nav-orcamento">
+      <div class="panel-header">
+        <h2>Orçamento e Recibo</h2>
+        <p>Monte rápido, salve em PDF ou mande direto no WhatsApp.</p>
+      </div>
+
+      <div class="card">
+        <div class="form-grid">
+          <div class="field">
+            <label for="orc-tipo">Tipo de documento</label>
+            <select id="orc-tipo">
+              <option value="ORÇAMENTO">Orçamento</option>
+              <option value="RECIBO">Recibo</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="orc-cliente">Nome do cliente</label>
+            <input type="text" id="orc-cliente" placeholder="Ex: João Silva">
+          </div>
+          <div class="field">
+            <label for="orc-telefone">WhatsApp do cliente (opcional)</label>
+            <input type="tel" id="orc-telefone" placeholder="Ex: 11999999999" inputmode="numeric">
+          </div>
+          <div class="field">
+            <label for="orc-prazo">Prazo / Validade</label>
+            <input type="text" id="orc-prazo" placeholder="Ex: Válido por 7 dias">
+          </div>
+        </div>
+
+        <hr class="divider">
+
+        <div class="items-header">
+          <h3>Itens / Serviços</h3>
+          <button type="button" id="btn-add-item" class="btn btn-secondary btn-sm">+ Adicionar item</button>
+        </div>
+        <div id="orc-itens-lista" class="items-list" aria-live="polite"></div>
+
+        <div class="field">
+          <label for="orc-obs">Observações / Garantia</label>
+          <textarea id="orc-obs" rows="2" placeholder="Ex: Pagamento 50% na entrada e 50% na entrega."></textarea>
+        </div>
+
+        <div class="total-bar">
+          <span>Total</span>
+          <strong id="orc-total-display">R$ 0,00</strong>
+        </div>
+
+        <div class="actions-row">
+          <button type="button" id="btn-orc-whatsapp" class="btn btn-primary">Enviar no WhatsApp</button>
+          <button type="button" id="btn-orc-pdf" class="btn btn-outline">Salvar em PDF</button>
+          <button type="button" id="btn-orc-limpar" class="btn btn-ghost">Limpar</button>
+        </div>
+      </div>
+
+      <!-- Área visível apenas na impressão / PDF -->
+      <article id="print-area" class="print-only" aria-hidden="true"></article>
+    </section>
+
+    <!-- ABA 2: CALCULADORA DE PREÇO -->
+    <section id="tab-preco" class="tab-panel" role="tabpanel" aria-labelledby="nav-preco" hidden>
+      <div class="panel-header">
+        <h2>Calculadora de Preço</h2>
+        <p>Descubra o preço mínimo e o preço ideal com lucro real.</p>
+      </div>
+
+      <div class="card">
+        <div class="form-grid">
+          <div class="field">
+            <label for="preco-material">Custo de material / produto (R$)</label>
+            <input type="number" id="preco-material" min="0" step="0.01" placeholder="0,00" inputmode="decimal">
+          </div>
+          <div class="field">
+            <label for="preco-horas">Horas trabalhadas</label>
+            <input type="number" id="preco-horas" min="0" step="0.25" placeholder="0" inputmode="decimal">
+          </div>
+          <div class="field">
+            <label for="preco-valor-hora">Valor da sua hora (R$)</label>
+            <input type="number" id="preco-valor-hora" min="0" step="0.01" placeholder="0,00" inputmode="decimal">
+          </div>
+          <div class="field">
+            <label for="preco-despesas">Outras despesas / frete (R$)</label>
+            <input type="number" id="preco-despesas" min="0" step="0.01" placeholder="0,00" inputmode="decimal">
+          </div>
+          <div class="field">
+            <label for="preco-taxa">Taxa maquininha / app (%)</label>
+            <input type="number" id="preco-taxa" min="0" max="99" step="0.1" placeholder="0" inputmode="decimal">
+          </div>
+          <div class="field">
+            <label for="preco-margem">Lucro desejado (%)</label>
+            <input type="number" id="preco-margem" min="0" max="95" step="1" value="30" inputmode="decimal">
+          </div>
+        </div>
+
+        <div class="results-grid">
+          <div class="result-box">
+            <span class="result-label">Custo total</span>
+            <strong id="res-custo">R$ 0,00</strong>
+          </div>
+          <div class="result-box">
+            <span class="result-label">Preço mínimo (empate)</span>
+            <strong id="res-minimo">R$ 0,00</strong>
+          </div>
+          <div class="result-box result-highlight">
+            <span class="result-label">Preço ideal de venda</span>
+            <strong id="res-ideal">R$ 0,00</strong>
+            <small id="res-lucro">Lucro líquido: R$ 0,00</small>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 3: CONTROLE DE CAIXA -->
+    <section id="tab-caixa" class="tab-panel" role="tabpanel" aria-labelledby="nav-caixa" hidden>
+      <div class="panel-header">
+        <h2>Controle de Caixa</h2>
+        <p>Registre entradas e saídas direto no seu celular.</p>
+      </div>
+
+      <div class="results-grid">
+        <div class="result-box">
+          <span class="result-label">Entradas</span>
+          <strong id="cx-entradas" class="text-success">R$ 0,00</strong>
+        </div>
+        <div class="result-box">
+          <span class="result-label">Saídas</span>
+          <strong id="cx-saidas" class="text-danger">R$ 0,00</strong>
+        </div>
+        <div class="result-box result-highlight">
+          <span class="result-label">Saldo / Lucro</span>
+          <strong id="cx-saldo">R$ 0,00</strong>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="mei-limit-header">
+          <span>Teto anual MEI (R$ 81.000,00)</span>
+          <strong id="cx-mei-percent">0%</strong>
+        </div>
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="cx-mei-bar-wrap">
+          <div class="progress-fill" id="cx-mei-bar"></div>
+        </div>
+        <p class="hint" id="cx-mei-restante">Faturado no ano: R$ 0,00</p>
+      </div>
+
+      <div class="card">
+        <form id="form-caixa" class="form-grid">
+          <div class="field">
+            <label for="cx-desc">Descrição</label>
+            <input type="text" id="cx-desc" placeholder="Ex: Serviço de manutenção" required>
+          </div>
+          <div class="field">
+            <label for="cx-valor">Valor (R$)</label>
+            <input type="number" id="cx-valor" min="0.01" step="0.01" placeholder="0,00" inputmode="decimal" required>
+          </div>
+          <div class="field">
+            <label for="cx-data">Data</label>
+            <input type="date" id="cx-data" required>
+          </div>
+          <div class="field actions-inline">
+            <button type="submit" data-tipo="entrada" class="btn btn-success">+ Entrada</button>
+            <button type="submit" data-tipo="saida" class="btn btn-danger">− Saída</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="items-header">
+          <h3>Lançamentos</h3>
+          <button type="button" id="btn-export-csv" class="btn btn-secondary btn-sm">Exportar CSV</button>
+        </div>
+        <ul id="cx-lista" class="tx-list" aria-live="polite">
+          <li class="tx-empty">Nenhum lançamento ainda.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ABA 4: PIX COPIA E COLA -->
+    <section id="tab-pix" class="tab-panel" role="tabpanel" aria-labelledby="nav-pix" hidden>
+      <div class="panel-header">
+        <h2>Cobrança Pix</h2>
+        <p>Gere o código Pix Copia e Cola e QR Code em segundos.</p>
+      </div>
+
+      <div class="card">
+        <div id="pix-aviso" class="alert-box" hidden>
+          Cadastre sua chave Pix em <strong>Meus Dados</strong> para gerar cobranças automaticamente.
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="pix-valor">Valor a cobrar (R$)</label>
+            <input type="number" id="pix-valor" min="0" step="0.01" placeholder="Deixe vazio para valor livre" inputmode="decimal">
+          </div>
+          <div class="field">
+            <label for="pix-desc">Identificação / Serviço (opcional)</label>
+            <input type="text" id="pix-desc" maxlength="25" placeholder="Ex: PEDIDO123">
+          </div>
+        </div>
+
+        <div class="actions-row">
+          <button type="button" id="btn-gerar-pix" class="btn btn-primary">Gerar Pix</button>
+        </div>
+
+        <div id="pix-resultado" class="pix-result" hidden>
+          <div class="qr-box">
+            <canvas id="pix-qr-canvas" width="220" height="220" aria-label="QR Code Pix"></canvas>
+          </div>
+          <div class="field">
+            <label for="pix-copia-cola">Pix Copia e Cola</label>
+            <textarea id="pix-copia-cola" rows="3" readonly></textarea>
+          </div>
+          <button type="button" id="btn-copiar-pix" class="btn btn-outline">Copiar Código Pix</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Rodapé com Backup Local -->
+  <footer class="app-footer">
+    <p class="footer-note">Seus dados ficam salvos apenas no seu aparelho.</p>
+    <div class="footer-actions">
+      <button type="button" id="btn-backup" class="btn btn-ghost btn-sm">Exportar Backup</button>
+      <label for="input-restore" class="btn btn-ghost btn-sm" role="button" tabindex="0">Restaurar Backup</label>
+      <input type="file" id="input-restore" accept="application/json,.json" hidden>
+    </div>
+    <p class="footer-credit">Desenvolvido por <strong>Do I.T - Soluções em Software</strong></p>
+  </footer>
+
+  <!-- Navegação inferior estilo app (fixa no mobile) -->
+  <nav class="bottom-nav" role="tablist" aria-label="Ferramentas do BoraFecha">
+    <button type="button" id="nav-orcamento" class="nav-btn active" role="tab" aria-selected="true" aria-controls="tab-orcamento" data-tab="orcamento">
+      <span class="nav-icon" aria-hidden="true">📄</span>
+      <span>Orçamento</span>
+    </button>
+    <button type="button" id="nav-preco" class="nav-btn" role="tab" aria-selected="false" aria-controls="tab-preco" data-tab="preco">
+      <span class="nav-icon" aria-hidden="true">🧮</span>
+      <span>Preço</span>
+    </button>
+    <button type="button" id="nav-caixa" class="nav-btn" role="tab" aria-selected="false" aria-controls="tab-caixa" data-tab="caixa">
+      <span class="nav-icon" aria-hidden="true">💰</span>
+      <span>Caixa</span>
+    </button>
+    <button type="button" id="nav-pix" class="nav-btn" role="tab" aria-selected="false" aria-controls="tab-pix" data-tab="pix">
+      <span class="nav-icon" aria-hidden="true">⚡</span>
+      <span>Pix</span>
+    </button>
+  </nav>
+
+  <!-- Modal: Configurações da Empresa / MEI -->
+  <dialog id="modal-settings" class="modal" aria-labelledby="modal-settings-title">
+    <form id="form-settings" method="dialog" class="modal-card">
+      <div class="modal-header">
+        <h2 id="modal-settings-title">Meus Dados e Pix</h2>
+        <button type="button" id="btn-close-settings" class="btn-close" aria-label="Fechar">✕</button>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label for="cfg-nome">Nome da empresa / Seu nome</label>
+          <input type="text" id="cfg-nome" maxlength="60" placeholder="Ex: Silva Serviços MEI">
+        </div>
+        <div class="field">
+          <label for="cfg-doc">CNPJ ou CPF (opcional)</label>
+          <input type="text" id="cfg-doc" maxlength="20" placeholder="00.000.000/0001-00">
+        </div>
+        <div class="field">
+          <label for="cfg-tel">Seu WhatsApp</label>
+          <input type="tel" id="cfg-tel" maxlength="20" placeholder="(11) 99999-9999" inputmode="numeric">
+        </div>
+        <div class="field">
+          <label for="cfg-cidade">Sua cidade</label>
+          <input type="text" id="cfg-cidade" maxlength="20" placeholder="SAO PAULO">
+        </div>
+        <div class="field field-full">
+          <label for="cfg-pix">Chave Pix (CPF, CNPJ, e-mail, celular ou aleatória)</label>
+          <input type="text" id="cfg-pix" placeholder="Ex: 11999999999">
+        </div>
+      </div>
+      <div class="actions-row">
+        <button type="submit" class="btn btn-primary">Salvar dados</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Aviso rápido (Toast) -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
