@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lepramim-v2';
+const CACHE_NAME = 'lepramim-v3';
 
 const CORE_ASSETS = [
   './',
