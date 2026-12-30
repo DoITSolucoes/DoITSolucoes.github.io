@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+  <!-- SEO Primário -->
+  <title>VozCalma — Comunicação Alternativa (CAA) e Rotina Visual Gratuita</title>
+  <meta name="description" content="VozCalma é uma ferramenta gratuita e offline de Comunicação Aumentativa e Alternativa (CAA), Rotina Visual e Regulação Sensorial (Modo Calma) focada em pessoas no espectro autista. Sem anúncios, 100% no navegador e com privacidade total.">
+  <meta name="keywords" content="VozCalma, autismo, CAA, comunicação aumentativa e alternativa, rotina visual, TEA, regulação sensorial, modo calma, acessibilidade, educação inclusiva, ferramenta gratuita autismo, offline">
+  <meta name="author" content="Do I.T - Soluções em Software">
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+  <link rel="canonical" href="https://doitsolucoes.github.io/vozcalma/">
+  <meta name="theme-color" content="#1e293b">
+  <meta name="color-scheme" content="light dark">
+
+  <!-- Open Graph (Facebook, WhatsApp, LinkedIn) -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:site_name" content="VozCalma">
+  <meta property="og:title" content="VozCalma — Comunicação Alternativa (CAA) e Rotina Visual">
+  <meta property="og:description" content="Prancha de comunicação por cartões com voz nativa, rotina visual (Primeiro/Depois) e Modo Calma para regulação sensorial. Gratuito, offline e sem anúncios.">
+  <meta property="og:url" content="https://doitsolucoes.github.io/vozcalma/">
+  <meta property="og:image" content="https://doitsolucoes.github.io/vozcalma/og-preview.png">
+  <meta property="og:image:alt" content="Interface limpa e acessível do VozCalma, painel de comunicação alternativa e rotina visual">
+
+  <!-- Twitter Cards -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="VozCalma — Comunicação Alternativa (CAA) e Rotina Visual">
+  <meta name="twitter:description" content="Ferramenta gratuita, leve e offline para comunicação alternativa, rotina visual e regulação sensorial no espectro autista.">
+  <meta name="twitter:image" content="https://doitsolucoes.github.io/vozcalma/og-preview.png">
+
+  <!-- PWA / Mobile -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="VozCalma">
+  <link rel="manifest" href="manifest.json">
+
+  <!-- Favicon inline em SVG (zero requisição extra) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232563eb'/%3E%3Ccircle cx='32' cy='32' r='16' fill='none' stroke='%23ffffff' stroke-width='5'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%2393c5fd'/%3E%3C/svg%3E">
+
+  <!-- CSS Principal -->
+  <link rel="stylesheet" href="style.css">
+
+  <!-- Dados Estruturados (Schema.org JSON-LD) para SEO -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "VozCalma",
+    "url": "https://doitsolucoes.github.io/vozcalma/",
+    "description": "Painel gratuito e offline de Comunicação Aumentativa e Alternativa (CAA), rotina visual e regulação sensorial para apoio a pessoas no espectro autista.",
+    "applicationCategory": "EducationalApplication",
+    "operatingSystem": "All",
+    "browserRequirements": "Requires JavaScript. Recommended Web Speech API support.",
+    "inLanguage": "pt-BR",
+    "isAccessibleForFree": true,
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "BRL"
+    },
+    "creator": {
+      "@type": "Organization",
+      "name": "Do I.T - Soluções em Software",
+      "url": "https://doitsolucoes.github.io/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <!-- Link de acessibilidade para teclado/leitores de tela -->
+  <a href="#conteudo-principal" class="skip-link">Pular para o conteúdo principal</a>
+
+  <!-- Cabeçalho Principal -->
+  <header class="app-header" role="banner">
+    <div class="container header-inner">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">◉</span>
+        <div>
+          <h1 class="brand-title">VozCalma</h1>
+          <p class="brand-subtitle">Comunicação Alternativa &amp; Rotina Visual</p>
+        </div>
+      </div>
+
+      <nav class="header-actions" aria-label="Ações principais">
+        <button id="btn-modo-calma" class="btn btn-calm" type="button" aria-label="Ativar Modo Calma para regulação sensorial">
+          <span aria-hidden="true">🌙</span> Modo Calma
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Navegação por Abas (CAA / Rotina) -->
+  <nav class="tab-nav" aria-label="Seções da ferramenta">
+    <div class="container tab-inner" role="tablist">
+      <button id="tab-caa" class="tab-btn active" role="tab" aria-selected="true" aria-controls="painel-caa" type="button">
+        🗣️ Comunicação (CAA)
+      </button>
+      <button id="tab-rotina" class="tab-btn" role="tab" aria-selected="false" aria-controls="painel-rotina" type="button">
+        📋 Rotina Visual
+      </button>
+    </div>
+  </nav>
+
+  <!-- Conteúdo Principal -->
+  <main id="conteudo-principal" class="container main-content" role="main">
+
+    <!-- SEÇÃO 1: Prancha de Comunicação Alternativa (CAA) -->
+    <section id="painel-caa" class="tab-panel active" role="tabpanel" aria-labelledby="tab-caa">
+      <!-- Barra de Construção de Frase -->
+      <div class="sentence-bar" aria-live="polite" aria-label="Frase montada">
+        <div id="frase-display" class="sentence-display">
+          <span class="placeholder-text">Toque nos cartões abaixo para montar uma frase...</span>
+        </div>
+        <div class="sentence-controls">
+          <button id="btn-falar" class="btn btn-primary" type="button" aria-label="Falar frase em voz alta">
+            🔊 Falar
+          </button>
+          <button id="btn-limpar-frase" class="btn btn-secondary" type="button" aria-label="Limpar frase atual">
+            ✕ Limpar
+          </button>
+        </div>
+      </div>
+
+      <!-- Filtro de Categorias -->
+      <div class="category-filters" role="group" aria-label="Filtrar cartões por categoria">
+        <button class="chip active" data-category="todos" type="button">Todos</button>
+        <button class="chip" data-category="necessidades" type="button">Necessidades</button>
+        <button class="chip" data-category="emocoes" type="button">Emoções</button>
+        <button class="chip" data-category="acoes" type="button">Ações</button>
+        <button class="chip" data-category="sensorial" type="button">Sensorial</button>
+      </div>
+
+      <!-- Grade de Cartões CAA (populada via JS) -->
+      <div id="grade-cartoes" class="cards-grid" aria-label="Cartões de comunicação"></div>
+
+      <!-- Formulário para Adicionar Cartão Personalizado -->
+      <details class="custom-card-box">
+        <summary class="custom-card-summary">+ Adicionar cartão personalizado (salvo neste aparelho)</summary>
+        <form id="form-novo-cartao" class="custom-form">
+          <div class="form-row">
+            <label for="novo-texto">Palavra ou frase:</label>
+            <input type="text" id="novo-texto" placeholder="Ex: Quero suco" required maxlength="30">
+          </div>
+          <div class="form-row">
+            <label for="novo-emoji">Emoji / Ícone:</label>
+            <input type="text" id="novo-emoji" placeholder="Ex: 🧃" maxlength="4" value="⭐">
+          </div>
+          <div class="form-row">
+            <label for="nova-categoria">Categoria:</label>
+            <select id="nova-categoria">
+              <option value="necessidades">Necessidades</option>
+              <option value="emocoes">Emoções</option>
+              <option value="acoes">Ações</option>
+              <option value="sensorial">Sensorial</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary">Salvar Cartão</button>
+        </form>
+      </details>
+    </section>
+
+    <!-- SEÇÃO 2: Rotina Visual (Primeiro / Depois) -->
+    <section id="painel-rotina" class="tab-panel" role="tabpanel" aria-labelledby="tab-rotina" hidden>
+      <div class="rotina-header">
+        <div>
+          <h2>Minha Rotina do Dia</h2>
+          <p class="section-desc">Toque em cada tarefa para marcar como concluída.</p>
+        </div>
+        <button id="btn-resetar-rotina" class="btn btn-secondary" type="button">↻ Reiniciar dia</button>
+      </div>
+
+      <ul id="lista-rotina" class="rotina-list" aria-label="Lista de tarefas da rotina visual"></ul>
+
+      <form id="form-nova-tarefa" class="custom-form rotina-form" aria-label="Adicionar nova tarefa à rotina">
+        <input type="text" id="nova-tarefa-texto" placeholder="Nova tarefa (ex: Lanche)" required maxlength="40" aria-label="Nome da nova tarefa">
+        <input type="text" id="nova-tarefa-emoji" placeholder="🍎" maxlength="4" value="✅" aria-label="Emoji da tarefa">
+        <button type="submit" class="btn btn-primary">Adicionar</button>
+      </form>
+    </section>
+  </main>
+
+  <!-- Sobreposição: Modo Calma (Regulação Sensorial) -->
+  <div id="overlay-calma" class="calm-overlay" role="dialog" aria-modal="true" aria-labelledby="calma-titulo" hidden>
+    <div class="calm-content">
+      <h2 id="calma-titulo" class="calm-title">Respire devagar</h2>
+      <div class="breathing-circle" aria-hidden="true"></div>
+      <p id="calma-instrucao" class="calm-instruction">Inspire... Expire...</p>
+      <button id="btn-sair-calma" class="btn btn-calm-exit" type="button">Voltar para o VozCalma</button>
+    </div>
+  </div>
+
+  <!-- Rodapé Profissional -->
+  <footer class="app-footer" role="contentinfo">
+    <div class="container footer-inner">
+      <p><strong>VozCalma</strong> — Ferramenta aberta, gratuita e 100% privada (dados salvos apenas no seu aparelho).</p>
+      <p class="footer-credit">Desenvolvido por <a href="https://doitsolucoes.github.io/" target="_blank" rel="noopener noreferrer">Do I.T - Soluções em Software</a></p>
+    </div>
+  </footer>
+
+  <!-- Script Principal (defer para não bloquear a renderização) -->
+  <script src="script.js" defer></script>
+</body>
+</html>
