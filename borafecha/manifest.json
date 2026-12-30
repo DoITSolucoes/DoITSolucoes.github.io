@@ -1,0 +1,43 @@
+{
+  "name": "BoraFecha — Ferramentas para MEI",
+  "short_name": "BoraFecha",
+  "description": "Orçamento em PDF e WhatsApp, calculadora de preço real, controle de caixa e Pix Copia e Cola para MEIs e autônomos.",
+  "start_url": "/borafecha/",
+  "scope": "/borafecha/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0d0d0f",
+  "theme_color": "#0d0d0f",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "/borafecha/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/borafecha/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Novo Orçamento",
+      "short_name": "Orçamento",
+      "url": "/borafecha/#orcamento"
+    },
+    {
+      "name": "Controle de Caixa",
+      "short_name": "Caixa",
+      "url": "/borafecha/#caixa"
+    },
+    {
+      "name": "Cobrança Pix",
+      "short_name": "Pix",
+      "url": "/borafecha/#pix"
+    }
+  ]
+}
