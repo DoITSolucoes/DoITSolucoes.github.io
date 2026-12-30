@@ -180,30 +180,54 @@
   function drawCroppedFrameToCanvas() {
     const video = els.video;
     const canvas = els.canvas;
-    if (!video || !canvas) return false;
+    const viewer = video?.parentElement;
+    if (!video || !canvas || !viewer) return false;
 
     const vw = video.videoWidth;
     const vh = video.videoHeight;
     if (!vw || !vh) return false;
 
-    const zoomFactor = Math.max(1, state.zoom) * 1.1;
-    const cropRatio = Math.min(1, 1 / zoomFactor);
-    const sw = Math.max(1, Math.round(vw * cropRatio));
-    const sh = Math.max(1, Math.round(vh * cropRatio));
-    const sx = Math.round((vw - sw) / 2);
-    const sy = Math.round((vh - sh) / 2);
+    const rect = viewer.getBoundingClientRect();
+    const viewW = Math.max(1, rect.width);
+    const viewH = Math.max(1, rect.height);
+    const viewAspect = viewW / viewH;
+    const videoAspect = vw / vh;
 
-    const targetWidth = Math.min(1800, Math.max(1024, Math.round(sw * 1.2)));
-    const scale = targetWidth / sw;
+    // 1. Equivalente exato ao object-fit: cover
+    let baseW = vw;
+    let baseH = vh;
+    if (videoAspect > viewAspect) {
+      baseW = vh * viewAspect;
+    } else {
+      baseH = vw / viewAspect;
+    }
+
+    // 2. Equivalente exato ao transform: scale(zoom) no centro
+    const zoom = Math.max(ZOOM_MIN, state.zoom);
+    const sw = Math.max(1, Math.round(baseW / zoom));
+    const sh = Math.max(1, Math.round(baseH / zoom));
+    const sx = Math.max(0, Math.round((vw - sw) / 2));
+    const sy = Math.max(0, Math.round((vh - sh) / 2));
+
+    // 3. Recorte fino opcional da moldura (.scan-guide: inset 14% 8%)
+    const guideX = 0.08;
+    const guideY = 0.14;
+    const gx = sx + Math.round(sw * guideX);
+    const gy = sy + Math.round(sh * guideY);
+    const gw = Math.max(1, Math.round(sw * (1 - guideX * 2)));
+    const gh = Math.max(1, Math.round(sh * (1 - guideY * 2)));
+
+    const targetWidth = Math.min(1600, Math.max(900, Math.round(gw * 1.15)));
+    const scale = targetWidth / gw;
     canvas.width = targetWidth;
-    canvas.height = Math.max(1, Math.round(sh * scale));
+    canvas.height = Math.max(1, Math.round(gh * scale));
 
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
     if (!ctx) return false;
 
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(video, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+    ctx.drawImage(video, gx, gy, gw, gh, 0, 0, canvas.width, canvas.height);
     return true;
   }
 
