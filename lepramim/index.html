@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="pt-BR" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+
+  <!-- SEO Principal -->
+  <title>Lê Pra Mim — Lupa com Voz Gratuita para Ler Qualquer Coisa no Celular</title>
+  <meta name="description" content="Lê Pra Mim é uma lupa digital gratuita com leitura em voz alta feita para idosos e pessoas com baixa visão. Amplie textos, mude o contraste, congele a imagem e ouça rótulos, contas, receitas, placas e bulas direto no celular, sem instalar nada.">
+  <meta name="keywords" content="lupa com voz, lupa para idosos, leitor de texto com voz, acessibilidade visual, lupa online grátis, baixa visão, ler bula com celular, leitor de voz português, lupa digital celular, lê pra mim">
+  <meta name="author" content="Do I.T - Soluções em Software">
+  <meta name="publisher" content="Do I.T - Soluções em Software">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+  <meta name="googlebot" content="index, follow">
+  <meta name="rating" content="general">
+  <meta name="language" content="Portuguese">
+  <meta name="revisit-after" content="7 days">
+
+  <!-- URL Canônica -->
+  <link rel="canonical" href="https://doitsolucoes.github.io/lepramim/">
+
+  <!-- PWA & Tema Mobile -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#000000">
+  <meta name="color-scheme" content="dark">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Lê Pra Mim">
+  <meta name="application-name" content="Lê Pra Mim">
+  <meta name="format-detection" content="telephone=no">
+
+  <!-- Ícones -->
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="apple-touch-icon" href="icon.svg">
+
+  <!-- Open Graph (WhatsApp, Facebook, LinkedIn) -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:site_name" content="Lê Pra Mim">
+  <meta property="og:title" content="Lê Pra Mim — Lupa com Voz Gratuita no Celular">
+  <meta property="og:description" content="Amplie qualquer texto e ouça em voz alta. Gratuito, simples, em alto contraste e sem precisar instalar nada.">
+  <meta property="og:url" content="https://doitsolucoes.github.io/lepramim/">
+  <meta property="og:image" content="https://doitsolucoes.github.io/lepramim/og-image.png">
+  <meta property="og:image:alt" content="Lê Pra Mim - Lupa com voz gratuita de alto contraste para o dia a dia">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Lê Pra Mim — Lupa com Voz Gratuita no Celular">
+  <meta name="twitter:description" content="Lupa digital com leitura em voz alta para facilitar o dia a dia de idosos e pessoas com baixa visão.">
+  <meta name="twitter:image" content="https://doitsolucoes.github.io/lepramim/og-image.png">
+
+  <!-- Desempenho: Preconnect para CDN do OCR -->
+  <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+
+  <!-- Estilos -->
+  <link rel="stylesheet" href="style.css">
+
+  <!-- Dados Estruturados (Schema.org JSON-LD) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Lê Pra Mim",
+    "alternateName": "Lupa com Voz Lê Pra Mim",
+    "url": "https://doitsolucoes.github.io/lepramim/",
+    "description": "Ferramenta web gratuita de lupa digital com leitura em voz alta (OCR) e alto contraste, projetada para auxiliar idosos e pessoas com baixa visão a ler rótulos, contas, receitas, placas, livros e embalagens direto pelo celular.",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Android, iOS, Windows, macOS",
+    "inLanguage": "pt-BR",
+    "isAccessibleForFree": true,
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "BRL"
+    },
+    "author": {
+      "@type": "Organization",
+      "name": "Do I.T - Soluções em Software",
+      "url": "https://doitsolucoes.github.io/"
+    },
+    "featureList": [
+      "Zoom digital e ampliação em tempo real pela câmera",
+      "Filtros de alto contraste (normal, preto e branco, amarelo no preto e invertido)",
+      "Congelar imagem para ler sem tremer a mão",
+      "Leitura em voz alta em português (OCR direto no navegador)",
+      "Controle de velocidade da voz",
+      "Lanterna integrada quando disponível no aparelho",
+      "100% gratuito e privado, sem envio de fotos para servidores"
+    ]
+  }
+  </script>
+</head>
+<body>
+  <!-- Link rápido para leitores de tela -->
+  <a href="#controles" class="skip-link">Ir para os botões de controle</a>
+
+  <!-- App Principal -->
+  <div class="app" id="app">
+
+    <!-- Cabeçalho mínimo -->
+    <header class="topbar" role="banner">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <h1 class="brand-title">Lê Pra Mim</h1>
+      </div>
+
+      <button
+        type="button"
+        id="btn-ajuda"
+        class="btn-icon-top"
+        aria-label="Ouvir instruções de como usar"
+      >
+        <span aria-hidden="true">?</span>
+        <span class="btn-icon-label">Ajuda</span>
+      </button>
+    </header>
+
+    <!-- Área da Câmera / Imagem Congelada -->
+    <main class="viewer" id="viewer" role="main">
+      <video
+        id="video"
+        autoplay
+        playsinline
+        muted
+        aria-label="Imagem ao vivo da câmera"
+      ></video>
+
+      <canvas
+        id="canvas"
+        hidden
+        aria-label="Imagem congelada para leitura"
+      ></canvas>
+
+      <!-- Selo de status (ex: ZOOM 2.0x / CONGELADO / LENDO) -->
+      <div class="status-badge" id="status-badge" role="status" aria-live="polite">
+        Pronto
+      </div>
+
+      <!-- Tela inicial amigável antes de abrir a câmera -->
+      <section class="welcome" id="welcome" aria-labelledby="welcome-title">
+        <div class="welcome-card">
+          <div class="welcome-icon" aria-hidden="true">🔍</div>
+          <h2 id="welcome-title">Lupa com Voz para o Dia a Dia</h2>
+          <p class="welcome-text">
+            Aumente qualquer letra e toque em <strong>Ouvir</strong> para o celular ler em voz alta. Gratuito e sem cadastro.
+          </p>
+          <button type="button" id="btn-iniciar" class="btn-primary">
+            Abrir Câmera
+          </button>
+          <p class="welcome-hint">
+            Quando o celular perguntar, toque em <strong>Permitir</strong>.
+          </p>
+        </div>
+      </section>
+
+      <!-- Painel do texto lido em voz alta -->
+      <section
+        class="reader-overlay"
+        id="reader-overlay"
+        hidden
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="reader-title"
+      >
+        <div class="reader-card">
+          <div class="reader-header">
+            <h2 id="reader-title">Texto encontrado</h2>
+            <button type="button" id="btn-fechar-leitor" class="btn-close" aria-label="Fechar texto e voltar para a câmera">
+              Fechar
+            </button>
+          </div>
+          <div class="reader-text" id="reader-text" aria-live="polite"></div>
+          <div class="reader-actions">
+            <button type="button" id="btn-repetir-voz" class="btn-action-gold">
+              🔊 Ouvir de Novo
+            </button>
+            <button type="button" id="btn-parar-voz" class="btn-action-dark">
+              ⏹ Parar Voz
+            </button>
+            <button type="button" id="btn-velocidade" class="btn-action-dark">
+              🐢 Devagar
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Barra de Controles Gigantes (alcance do polegar) -->
+    <nav class="controls" id="controles" aria-label="Controles da lupa">
+      <div class="controls-row controls-zoom">
+        <button type="button" id="btn-zoom-menos" class="ctrl-btn ctrl-sm" aria-label="Diminuir zoom">
+          <span class="ctrl-emoji" aria-hidden="true">−</span>
+          <span class="ctrl-label">Menor</span>
+        </button>
+
+        <button type="button" id="btn-ler" class="ctrl-btn ctrl-main" aria-label="Ler o texto em voz alta">
+          <span class="ctrl-emoji" aria-hidden="true">🔊</span>
+          <span class="ctrl-
