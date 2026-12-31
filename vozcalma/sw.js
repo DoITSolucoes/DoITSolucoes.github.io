@@ -4,7 +4,7 @@
    Autor: Do I.T - Soluções em Software
    ========================================================================== */
 
-const CACHE_VERSION = 'v1.0.1';
+const CACHE_VERSION = 'v1.0.2';
 const CACHE_NAME = `vozcalma-cache-${CACHE_VERSION}`;
 
 // Escopo do GitHub Pages (/vozcalma/)
