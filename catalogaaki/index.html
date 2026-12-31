@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+
+  <!-- SEO Primário -->
+  <title>CatalogaAki! — Criador Gratuito de Catálogos em PDF para Lojistas e Vendedores</title>
+  <meta name="description" content="Crie catálogos profissionais de produtos e serviços em minutos e baixe em PDF gratuito. Ferramenta online, simples, sem cadastro e com opção de instalar no celular ou PC.">
+  <meta name="keywords" content="criar catálogo online, catálogo em pdf grátis, gerador de catálogo, catálogo de produtos, catálogo de serviços, ferramenta para lojistas, do it soluções, catalogaaki">
+  <meta name="author" content="Do I.T - Soluções em Software">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+  <link rel="canonical" href="https://doitsolucoes.github.io/catalogaaki/">
+
+  <!-- Open Graph / Redes Sociais / WhatsApp -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:site_name" content="CatalogaAki!">
+  <meta property="og:url" content="https://doitsolucoes.github.io/catalogaaki/">
+  <meta property="og:title" content="CatalogaAki! — Crie seu Catálogo de Produtos e Serviços em PDF Grátis">
+  <meta property="og:description" content="Monte catálogos elegantes de produtos ou serviços com fotos, preços e WhatsApp direto no navegador. Sem cadastro, 100% gratuito e funciona offline.">
+  <meta property="og:image" content="https://doitsolucoes.github.io/catalogaaki/icon.svg">
+
+  <!-- Twitter Cards -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="CatalogaAki! — Criador Gratuito de Catálogos em PDF">
+  <meta name="twitter:description" content="Ferramenta gratuita para lojistas e vendedores criarem catálogos profissionais em PDF direto do celular ou computador.">
+  <meta name="twitter:image" content="https://doitsolucoes.github.io/catalogaaki/icon.svg">
+
+  <!-- PWA & Aparência do Dispositivo -->
+  <meta name="theme-color" content="#0F172A">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="CatalogaAki!">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="apple-touch-icon" href="icon.svg">
+
+  <!-- Tipografia elegante e legível -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Estilos -->
+  <link rel="stylesheet" href="style.css">
+
+  <!-- Dados Estruturados (Schema.org JSON-LD) para Google Search -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "CatalogaAki!",
+    "url": "https://doitsolucoes.github.io/catalogaaki/",
+    "description": "Ferramenta web gratuita para lojistas, autônomos e vendedores criarem catálogos profissionais de produtos e serviços e baixarem em PDF.",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "All",
+    "browserRequirements": "Requires JavaScript",
+    "inLanguage": "pt-BR",
+    "isAccessibleForFree": true,
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "BRL"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Do I.T - Soluções em Software",
+      "url": "https://doitsolucoes.github.io/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <!-- Link de acessibilidade para pular para o conteúdo -->
+  <a href="#main-content" class="skip-link">Pular para o conteúdo principal</a>
+
+  <!-- Cabeçalho do Aplicativo (oculto na impressão) -->
+  <header class="app-header no-print" role="banner">
+    <div class="container header-inner">
+      <div class="brand">
+        <img src="icon.svg" alt="" width="36" height="36" class="brand-logo" aria-hidden="true">
+        <div>
+          <span class="brand-name">CatalogaAki<span class="brand-accent">!</span></span>
+          <span class="brand-tagline">Catálogos profissionais em PDF</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" id="btn-install" class="btn btn-outline btn-sm" hidden aria-label="Instalar o aplicativo CatalogaAki no dispositivo">
+          Instalar App
+        </button>
+        <button type="button" id="btn-export-pdf" class="btn btn-primary btn-sm" aria-label="Baixar catálogo em formato PDF">
+          Baixar PDF
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="app-main">
+    <!-- Introdução enxuta para SEO e orientação do usuário (oculta na impressão) -->
+    <section class="intro-bar no-print" aria-labelledby="page-title">
+      <div class="container">
+        <h1 id="page-title" class="page-title">Crie seu catálogo de produtos e serviços gratuitamente</h1>
+        <p class="page-subtitle">Preencha os dados da sua loja, adicione seus itens e exporte um PDF elegante pronto para enviar no WhatsApp. Tudo fica salvo apenas no seu navegador.</p>
+      </div>
+    </section>
+
+    <div class="container workspace">
+      <!-- PAINEL DE EDIÇÃO (oculto na impressão) -->
+      <aside class="editor-panel no-print" aria-label="Painel de criação e edição do catálogo">
+
+        <!-- 1. Dados da Loja / Profissional -->
+        <section class="card" aria-labelledby="heading-store">
+          <div class="card-header">
+            <h2 id="heading-store" class="card-title">1. Dados da sua loja ou serviço</h2>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group full-width">
+              <label for="store-name">Nome da loja ou marca</label>
+              <input type="text" id="store-name" placeholder="Ex.: Atelier Bela Vista" autocomplete="organization">
+            </div>
+
+            <div class="form-group full-width">
+              <label for="store-subtitle">Descrição curta ou slogan</label>
+              <input type="text" id="store-subtitle" placeholder="Ex.: Moda feminina, acessórios e entregas em todo o Brasil">
+            </div>
+
+            <div class="form-group">
+              <label for="store-phone">WhatsApp ou telefone</label>
+              <input type="tel" id="store-phone" placeholder="(11) 99999-9999" inputmode="tel">
+            </div>
+
+            <div class="form-group">
+              <label for="store-instagram">Instagram ou site</label>
+              <input type="text" id="store-instagram" placeholder="@sualoja">
+            </div>
+
+            <div class="form-group">
+              <label for="store-theme">Estilo visual do PDF</label>
+              <select id="store-theme">
+                <option value="obsidian">Obsidiana &amp; Dourado (Clássico)</option>
+                <option value="slate">Azul Ardósia (Corporativo)</option>
+                <option value="emerald">Verde Esmeralda (Natural)</option>
+                <option value="minimal">Preto Minimalista (Editorial)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="store-logo">Logotipo (opcional)</label>
+              <input type="file" id="store-logo" accept="image/*" class="file-input">
+            </div>
+          </div>
+
+          <div class="form-actions-inline">
+            <button type="button" id="btn-remove-logo" class="btn-link" hidden>Remover logotipo</button>
+          </div>
+        </section>
+
+        <!-- 2. Adicionar Produto ou Serviço -->
+        <section class="card" aria-labelledby="heading-item-form">
+          <div class="card-header">
+            <h2 id="heading-item-form" class="card-title">2. Adicionar produto ou serviço</h2>
+          </div>
+
+          <form id="item-form" novalidate>
+            <input type="hidden" id="editing-id" value="">
+
+            <div class="form-grid">
+              <div class="form-group full-width">
+                <label for="item-name">Nome do item <span class="required" aria-hidden="true">*</span></label>
+                <input type="text" id="item-name" required placeholder="Ex.: Camisa de Linho Premium">
+              </div>
+
+              <div class="form-group">
+                <label for="item-price">Preço (R$)</label>
+                <input type="text" id="item-price" placeholder="Ex.: 149,90 ou Sob consulta" inputmode="decimal">
+              </div>
+
+              <div class="form-group">
+                <label for="item-category">Categoria</label>
+                <input type="text" id="item-category" placeholder="Ex.: Masculino, Consultoria">
+              </div>
+
+              <div class="form-group full-width">
+                <label for="item-description">Descrição e detalhes</label>
+                <textarea id="item-description" rows="2" placeholder="Tamanhos, cores, prazo ou o que está incluso no serviço."></textarea>
+              </div>
+
+              <div class="form-group full-width">
+                <label for="item-image">Foto do produto ou serviço</label>
+                <input type="file" id="item-image" accept="image/*" class="file-input">
+                <span class="field-hint">A imagem é ajustada automaticamente para manter o PDF leve e nítido.</span>
+              </div>
+            </div>
+
+            <div class="form-buttons">
+              <button type="submit" id="btn-save-item" class="btn btn-primary">Adicionar ao catálogo</button>
+              <button type="button" id="btn-cancel-edit" class="btn btn-outline" hidden>Cancelar edição</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- 3. Lista de Itens Cadastrados -->
+        <section class="card" aria-labelledby="heading-items-list">
+          <div class="card-header card-header-row">
+            <h2 id="heading-items-list" class="card-title">3. Itens no catálogo (<span id="items-count">0</span>)</h2>
+            <button type="button" id="btn-clear-all" class="btn-link btn-danger-link">Limpar tudo</button>
+          </div>
+
+          <ul id="editor-items-list" class="editor-items-list" aria-live="polite">
+            <!-- Preenchido dinamicamente pelo app.js -->
+          </ul>
+          <p id="empty-editor-msg" class="empty-note">Nenhum item adicionado ainda. Use o formulário acima para começar.</p>
+        </section>
+      </aside>
+
+      <!-- PRÉ-VISUALIZAÇÃO DO CATÁLOGO (A4) - É ISTO QUE VIRA PDF -->
+      <section class="preview-wrapper" aria-label="Pré-visualização do catálogo em formato de folha A4">
+        <div class="preview-toolbar no-print">
+          <span class="preview-label">Pré-visualização do PDF (A4)</span>
+          <div class="preview-tools">
+            <label for="layout-select" class="sr-only">Colunas por página</label>
+            <select id="layout-select" aria-label="Escolha o número de colunas no catálogo">
+              <option value="2">2 colunas</option>
+              <option value="3">3 colunas</option>
+              <option value="1">Lista detalhada (1 coluna)</option>
+            </select>
+          </div>
+        </div>
+
+        <article id="catalog-document" class="catalog-sheet theme-obsidian cols-2" aria-label="Documento do catálogo">
+          <header class="catalog-header">
+            <div class="catalog-brand-block">
+              <img id="preview-logo" src="" alt="Logotipo da loja" class="catalog-logo" hidden>
+              <div>
+                <h2 id="preview-store-name" class="catalog-store-name">Sua Loja Aqui</h2>
+                <p id="preview-store-subtitle" class="catalog-store-subtitle">Catálogo de Produtos e Serviços</p>
+              </div>
+            </div>
+
+            <div class="catalog-contact">
+              <span id="preview-store-phone" class="catalog-contact-item" hidden></span>
+              <span id="preview-store-instagram" class="catalog-contact-item" hidden></span>
+            </div>
+          </header>
+
+          <div id="catalog-grid" class="catalog-grid">
+            <!-- Cards de produtos/serviços renderizados via JS -->
+          </div>
+
+          <div id="catalog-empty-state" class="catalog-empty">
+            <p>Seu catálogo aparecerá aqui conforme você adicionar produtos ou serviços no painel ao lado.</p>
+          </div>
+
+          <footer class="catalog-sheet-footer">
+            <span id="preview-footer-store">Catálogo atualizado</span>
+            <span>Gerado gratuitamente com CatalogaAki!</span>
+          </footer>
+        </article>
+      </section>
+    </div>
+  </main>
+
+  <!-- Rodapé institucional obrigatório (oculto na impressão) -->
+  <footer class="app-footer no-print" role="contentinfo">
+    <div class="container footer-inner">
+      <p>
+        <strong>CatalogaAki!</strong> — Ferramenta 100% gratuita e privada. Seus dados não saem do seu dispositivo.
+      </p>
+      <p>
+        Desenvolvido por
+        <a href="https://doitsolucoes.github.io/" target="_blank" rel="noopener noreferrer" class="footer-link">
+          Do I.T - Soluções em Software
+        </a>
+      </p>
+    </div>
+  </footer>
+
+  <!-- Região de notificações acessíveis -->
+  <div id="toast" class="toast no-print" role="status" aria-live="polite" aria-atomic="true" hidden></div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
