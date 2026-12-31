@@ -581,6 +581,7 @@ textarea:focus {
 
 .product-media {
   aspect-ratio: 4 / 3;
+  max-height: 220px;
   background: var(--doc-soft);
   overflow: hidden;
   display: flex;
@@ -590,6 +591,7 @@ textarea:focus {
 
 .catalog-sheet.cols-1 .product-media {
   width: 180px;
+  max-height: none;
   aspect-ratio: auto;
   flex-shrink: 0;
 }
@@ -737,6 +739,7 @@ textarea:focus {
   .catalog-sheet.cols-1 .product-media {
     width: 100%;
     aspect-ratio: 4 / 3;
+    max-height: 220px;
   }
 }
 
@@ -745,7 +748,7 @@ textarea:focus {
    ========================================================================== */
 @page {
   size: A4 portrait;
-  margin: 10mm;
+  margin: 12mm 10mm;
 }
 
 @media print {
@@ -753,9 +756,14 @@ textarea:focus {
     display: none !important;
   }
 
+  html,
   body {
+    width: 100% !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
     background: #FFFFFF !important;
-    display: block;
+    overflow: visible !important;
   }
 
   .app-main,
@@ -768,27 +776,104 @@ textarea:focus {
     padding: 0 !important;
     margin: 0 !important;
     position: static !important;
+    overflow: visible !important;
   }
 
   .catalog-sheet {
     border: none !important;
     box-shadow: none !important;
     border-radius: 0 !important;
+    overflow: visible !important;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
 
   .catalog-header {
-    padding: 18px 22px;
+    padding: 14px 18px;
+    break-inside: avoid;
+    page-break-inside: avoid;
+    break-after: avoid;
+    page-break-after: avoid;
   }
 
+  .catalog-logo {
+    width: 48px;
+    height: 48px;
+  }
+
+  .catalog-store-name {
+    font-size: 1.35rem;
+  }
+
+  /* Grid em impressão: inline-block evita fatiamento de cards entre páginas */
   .catalog-grid {
-    padding: 18px 0;
-    gap: 14px;
+    display: block !important;
+    padding: 12px 0 6px !important;
+    font-size: 0;
   }
 
   .product-card {
+    display: inline-block !important;
+    vertical-align: top !important;
+    width: calc(50% - 6px) !important;
+    margin: 0 12px 12px 0 !important;
+    font-size: 0.9rem;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+    -webkit-column-break-inside: avoid;
+  }
+
+  .catalog-sheet.cols-3 .product-card {
+    width: calc(33.333% - 8px) !important;
+    margin: 0 12px 12px 0 !important;
+  }
+
+  .catalog-sheet.cols-1 .product-card {
+    display: flex !important;
+    flex-direction: row !important;
+    width: 100% !important;
+    margin: 0 0 12px 0 !important;
+  }
+
+  .catalog-sheet.cols-2 .product-card:nth-child(2n),
+  .catalog-sheet.cols-3 .product-card:nth-child(3n) {
+    margin-right: 0 !important;
+  }
+
+  .product-media {
+    height: 135px !important;
+    max-height: 135px !important;
+    aspect-ratio: auto !important;
+  }
+
+  .catalog-sheet.cols-1 .product-media {
+    width: 140px !important;
+    height: 115px !important;
+    max-height: 115px !important;
+  }
+
+  .product-body {
+    padding: 10px 12px;
+    gap: 4px;
+  }
+
+  .product-title {
+    font-size: 0.95rem;
+  }
+
+  .product-desc {
+    font-size: 0.78rem;
+    line-height: 1.35;
+  }
+
+  .product-price {
+    font-size: 0.95rem;
+    padding-top: 4px;
+  }
+
+  .catalog-sheet-footer {
     break-inside: avoid;
     page-break-inside: avoid;
+    padding: 10px 14px;
   }
 }
