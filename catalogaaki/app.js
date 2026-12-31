@@ -21,6 +21,7 @@
   let state = loadState();
   let deferredInstallPrompt = null;
   let toastTimer = null;
+  let isPrinting = false;
 
   // Referências do DOM
   const els = {
@@ -63,17 +64,24 @@
     toast: document.getElementById('toast')
   };
 
+  function cloneDefaultState() {
+    if (typeof structuredClone === 'function') {
+      return structuredClone(defaultState);
+    }
+    return JSON.parse(JSON.stringify(defaultState));
+  }
+
   function loadState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return structuredClone(defaultState);
+      if (!raw) return cloneDefaultState();
       const parsed = JSON.parse(raw);
       return {
         store: { ...defaultState.store, ...(parsed.store || {}) },
         items: Array.isArray(parsed.items) ? parsed.items : []
       };
     } catch {
-      return structuredClone(defaultState);
+      return cloneDefaultState();
     }
   }
 
@@ -104,9 +112,11 @@
         img.onload = () => {
           const scale = Math.min(1, MAX_IMG_WIDTH / img.width);
           const canvas = document.createElement('canvas');
-          canvas.width = Math.round(img.width * scale);
-          canvas.height = Math.round(img.height * scale);
+          canvas.width = Math.max(1, Math.round(img.width * scale));
+          canvas.height = Math.max(1, Math.round(img.height * scale));
           const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
           ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
           resolve(canvas.toDataURL('image/jpeg', IMG_QUALITY));
         };
@@ -119,7 +129,6 @@
   function formatPrice(value) {
     const raw = (value || '').trim();
     if (!raw) return '';
-    // Se for apenas número, vírgula ou ponto, adiciona "R$ "
     if (/^[\d.,]+$/.test(raw)) {
       return `R$ ${raw}`;
     }
@@ -146,6 +155,9 @@
     const { name, subtitle, phone, instagram, theme, logo, cols } = state.store;
 
     els.catalogDoc.className = `catalog-sheet theme-${theme} cols-${cols}`;
+    if (isPrinting) {
+      els.catalogDoc.classList.add('is-printing');
+    }
 
     els.previewStoreName.textContent = name.trim() || 'Sua Loja Aqui';
     els.previewStoreSubtitle.textContent = subtitle.trim() || 'Catálogo de Produtos e Serviços';
@@ -184,7 +196,7 @@
       card.className = 'product-card';
 
       const mediaHtml = item.image
-        ? `<div class="product-media"><img src="${item.image}" alt="${escapeHtml(item.name)}"></div>`
+        ? `<div class="product-media"><img src="${item.image}" alt="${escapeHtml(item.name)}" loading="eager" decoding="sync"></div>`
         : '';
 
       const categoryHtml = item.category
@@ -265,16 +277,13 @@
   ];
 
   storeFieldBindings.forEach(([elKey, stateKey]) => {
-    els[elKey].addEventListener('input', (e) => {
+    const syncField = (e) => {
       state.store[stateKey] = e.target.value;
       saveState();
       renderCatalogPreview();
-    });
-    els[elKey].addEventListener('change', (e) => {
-      state.store[stateKey] = e.target.value;
-      saveState();
-      renderCatalogPreview();
-    });
+    };
+    els[elKey].addEventListener('input', syncField);
+    els[elKey].addEventListener('change', syncField);
   });
 
   els.storeLogo.addEventListener('change', async (e) => {
@@ -384,7 +393,7 @@
   els.btnClearAll.addEventListener('click', () => {
     if (state.items.length === 0 && !state.store.name) return;
     if (!window.confirm('Deseja apagar todos os dados e itens do catálogo?')) return;
-    state = structuredClone(defaultState);
+    state = cloneDefaultState();
     localStorage.removeItem(STORAGE_KEY);
     syncStoreInputs();
     resetItemForm();
@@ -392,18 +401,40 @@
     showToast('Catálogo limpo.');
   });
 
+  // Hooks de impressão / PDF
+  function handleBeforePrint() {
+    isPrinting = true;
+    els.catalogDoc.classList.add('is-printing');
+  }
+
+  function handleAfterPrint() {
+    isPrinting = false;
+    els.catalogDoc.classList.remove('is-printing');
+  }
+
+  window.addEventListener('beforeprint', handleBeforePrint);
+  window.addEventListener('afterprint', handleAfterPrint);
+
   // Exportar PDF (vetorial via impressão do navegador)
   els.btnExportPdf.addEventListener('click', () => {
+    if (state.items.length === 0) {
+      showToast('Adicione pelo menos um item antes de gerar o PDF.');
+      return;
+    }
+
     const previousTitle = document.title;
     const cleanName = (state.store.name || 'Catalogo')
       .trim()
       .replace(/[^\w\s-]/g, '')
       .replace(/\s+/g, '_');
+
     document.title = `${cleanName}_CatalogaAki`;
+    handleBeforePrint();
     window.print();
     setTimeout(() => {
       document.title = previousTitle;
-    }, 500);
+      handleAfterPrint();
+    }, 600);
   });
 
   // PWA: Instalação no dispositivo
