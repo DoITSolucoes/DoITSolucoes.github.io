@@ -1,0 +1,21 @@
+{
+  "name": "CatalogaAki! — Criador de Catálogos em PDF",
+  "short_name": "CatalogaAki!",
+  "description": "Ferramenta gratuita para lojistas e vendedores criarem catálogos profissionais de produtos e serviços e baixarem em PDF.",
+  "start_url": "/catalogaaki/",
+  "scope": "/catalogaaki/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0F172A",
+  "theme_color": "#0F172A",
+  "lang": "pt-BR",
+  "categories": ["business", "productivity", "utilities"],
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
