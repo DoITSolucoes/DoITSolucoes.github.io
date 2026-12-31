@@ -437,27 +437,61 @@
     }, 600);
   });
 
-  // PWA: Instalação no dispositivo
+  // PWA: Detecção de instalação e botão Instalar App
+  function isAppInstalled() {
+    const isStandaloneDisplay =
+      window.matchMedia('(display-mode: standalone)').matches ||
+      window.matchMedia('(display-mode: window-controls-overlay)').matches;
+    const isIosStandalone = Boolean(window.navigator.standalone);
+    const isAndroidApp = document.referrer.startsWith('android-app://');
+    return isStandaloneDisplay || isIosStandalone || isAndroidApp;
+  }
+
+  function syncInstallButton() {
+    if (isAppInstalled()) {
+      deferredInstallPrompt = null;
+      els.btnInstall.hidden = true;
+      return;
+    }
+    els.btnInstall.hidden = !deferredInstallPrompt;
+  }
+
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
+    if (isAppInstalled()) {
+      deferredInstallPrompt = null;
+      els.btnInstall.hidden = true;
+      return;
+    }
     deferredInstallPrompt = e;
-    els.btnInstall.hidden = false;
+    syncInstallButton();
   });
 
   els.btnInstall.addEventListener('click', async () => {
-    if (!deferredInstallPrompt) return;
+    if (!deferredInstallPrompt || isAppInstalled()) {
+      syncInstallButton();
+      return;
+    }
     deferredInstallPrompt.prompt();
     const { outcome } = await deferredInstallPrompt.userChoice;
     if (outcome === 'accepted') {
+      deferredInstallPrompt = null;
       els.btnInstall.hidden = true;
       showToast('CatalogaAki! instalado no dispositivo.');
+    } else {
+      syncInstallButton();
     }
-    deferredInstallPrompt = null;
   });
 
   window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
     els.btnInstall.hidden = true;
   });
+
+  const displayModeQuery = window.matchMedia('(display-mode: standalone)');
+  if (typeof displayModeQuery.addEventListener === 'function') {
+    displayModeQuery.addEventListener('change', syncInstallButton);
+  }
 
   // Registro do Service Worker
   if ('serviceWorker' in navigator) {
@@ -469,4 +503,5 @@
   // Inicialização
   syncStoreInputs();
   renderAll();
+  syncInstallButton();
 })();
