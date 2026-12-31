@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Ícone do VozCalma">
+  <!-- Fundo arredondado -->
+  <rect width="512" height="512" rx="128" fill="#2563eb"/>
+  
+  <!-- Anel externo (calma / respiração) -->
+  <circle cx="256" cy="256" r="128" fill="none" stroke="#ffffff" stroke-width="40"/>
+  
+  <!-- Ponto central (voz / foco) -->
+  <circle cx="256" cy="256" r="48" fill="#93c5fd"/>
+</svg>
